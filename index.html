@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>סמלי דקלים – הכנה מהירה</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1f2a37;background:#eef2f5;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:auto}
+.screen.on{display:flex}
+.pad{max-width:640px;width:100%;margin:0 auto;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}
+h1{font-size:28px;margin:8px 0 16px}h2{font-size:18px;margin:22px 0 8px}
+label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
+input,textarea{font:inherit;font-size:18px;padding:10px 12px;border:2px solid #b8c4cf;border-radius:12px;width:100%;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
+.btn{font:inherit;font-size:16px;font-weight:600;padding:10px 16px;border-radius:12px;border:2px solid #2f6f8f;background:#fff;color:#1f5673;cursor:pointer;display:inline-block;text-align:center}
+.btn.main{background:#2f6f8f;color:#fff}.btn.warn{border-color:#b3423a;color:#a0342c}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.row input{flex:1;min-width:0}
+.row label{display:flex;gap:8px;align-items:center;margin:0}.row label input{width:80px}
+.hint{font-size:14px;color:#55636f;margin:6px 0}
+.seg{display:flex}.seg button{flex:1;font:inherit;font-size:17px;font-weight:600;padding:12px;border:2px solid #2f6f8f;background:#fff;color:#1f5673;cursor:pointer;margin-inline-start:-2px}
+.seg button:first-child{border-radius:0 12px 12px 0}.seg button:last-child{border-radius:12px 0 0 12px}
+.seg button.on{background:#2f6f8f;color:#fff}
+.item{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}.item b{flex:1;font-size:18px}.item input[type=checkbox]{width:24px;height:24px;flex:none;padding:0}
+.pad{overflow-x:hidden}
+.item{flex-wrap:wrap}.item b{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;width:100%}.acts .btn{flex:1 1 0;min-width:0;padding:8px 4px;font-size:15px}
+.fold{background:#e0e8ee;border-radius:14px;padding:6px 10px;margin:10px 0}
+.fold summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}
+.fold summary b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px}.fold summary input{width:24px;height:24px;flex:none;padding:0}.fold summary .btn{padding:6px 10px;font-size:14px;flex:none}
+.btn:disabled{opacity:.4}
+input[type=range]{padding:0;border:0;background:none;width:auto;flex:1;min-width:140px}
+#fsb{position:absolute;left:6px;top:calc(max(6px,env(safe-area-inset-top)) + 44px);width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:18px;opacity:.5;z-index:5;padding:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.hdr h2{margin:0;font-size:17px}
+.res.big{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.clr{position:relative;flex:1;min-width:0;display:block}.clr input{padding-inline-end:42px}
+.clrx{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);border:0;background:#d5dde4;color:#33414d;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;padding:0}
+.btn.sm{padding:6px 10px;font-size:14px}
+#toast{position:absolute;top:max(52px,calc(env(safe-area-inset-top) + 46px));left:8px;background:rgba(0,0,0,.82);color:#fff;padding:8px 12px;border-radius:10px;font-size:15px;z-index:6;max-width:75vw}
+.cell{position:relative}
+.rz{--c:rgba(0,0,0,.45);position:absolute;width:34px;height:34px;touch-action:none;z-index:3}
+.rz.bl{left:3cqmin;bottom:3cqmin;background:linear-gradient(45deg,var(--c) 50%,transparent 50%)}
+.rz.br{right:3cqmin;bottom:3cqmin;background:linear-gradient(315deg,var(--c) 50%,transparent 50%)}
+.rz.tl{left:3cqmin;top:3cqmin;background:linear-gradient(135deg,var(--c) 50%,transparent 50%)}
+.rz.tr{right:3cqmin;top:3cqmin;background:linear-gradient(225deg,var(--c) 50%,transparent 50%)}
+.rz.on{--c:#e0662b}
+.cell.rzing{outline:4px solid #e0662b;outline-offset:-4px}
+.cell.selc{outline:6px solid #2f6f8f;outline-offset:-6px}.cell.selc::before{content:"✓";position:absolute;top:4px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;background:#2f6f8f;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.selbar{background:#fff;border-top:1px solid #cfd8e0;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.selbar .sw i{width:28px;height:28px}
+select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px solid #b8c4cf;background:#fff;color:inherit}
+.cell.hl{outline:5px solid #e0662b;outline-offset:-5px}
+#smap{display:grid;gap:4px;margin:10px 0}#smap .pv{min-height:40px;border-radius:6px;border:1px solid rgba(0,0,0,.25);font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:2px}#smap .pv.e{border-style:dashed;background:#f4f6f8}
+#smap .x{padding:4px 8px;font-size:14px;border-radius:8px}
+.bw{text-align:center;cursor:pointer}.bw .hint{margin:2px 0;overflow-wrap:anywhere}
+.mrow{display:flex;gap:8px;align-items:center;margin:6px 0}.mrow .th{width:64px;flex:none}.mrow input{flex:1;min-width:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid #cfd8e0}
+.bar .btn{padding:8px 12px;font-size:15px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw i{width:34px;height:34px;border-radius:50%;border:2px solid #7d8b97;cursor:pointer;display:block}.sw i.on{outline:3px solid #2f6f8f;outline-offset:2px}
+#bgs{display:flex;gap:6px;align-items:center;margin-inline:6px}#bgs i{width:26px;height:26px}
+.board{flex:1;min-height:0;display:grid;gap:2vmin;padding:2vmin;padding-bottom:max(2vmin,env(safe-area-inset-bottom))}
+.cell{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqmin;padding:4cqmin;border-radius:6cqmin;border:3px solid rgba(0,0,0,.25);overflow:hidden;min-width:0;min-height:0}
+.cell img{flex:0 1 auto;width:100%;height:auto;min-height:0;object-fit:contain;pointer-events:none}
+.cell span{font-size:clamp(14px,15cqmin,72px);font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.cell.empty{background:transparent;border:3px dashed rgba(0,0,0,.3)}
+#edit .cell{touch-action:none;cursor:grab}
+#edit .cell.empty::after{content:"+";font-size:30cqmin;color:rgba(0,0,0,.35)}
+#use .cell.empty{visibility:hidden}
+.lift{opacity:.35}
+.ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;opacity:.92;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tap{outline:6px solid #2f6f8f;outline-offset:-6px}
+#gear{position:absolute;left:6px;top:max(6px,env(safe-area-inset-top));width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:18px;opacity:.5;z-index:5;padding:0}
+#modal{position:fixed;inset:0;background:rgba(20,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+#mc{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
+#mc h2{margin-top:0}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}
+.th{width:100%;aspect-ratio:1;object-fit:contain;border:2px solid #cfd8e0;border-radius:10px;background:#fff;cursor:pointer}.th.sel{border-color:#2f6f8f;border-width:4px}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:70}
+</style>
+</head>
+<body>
+
+<div class="screen on" id="home"><div class="pad">
+  <h1>סמלי דקלים</h1><p class="hint" style="margin-top:-10px">הכנה מהירה של לוחות סמלים</p>
+  <button class="btn main" id="newB">לוח חדש</button>
+  <h2>לוחות שמורים</h2><div id="saved"></div>
+  <div class="row"><button class="btn" id="xAll">בחירת הכל</button><button class="btn" id="xOut">ייצוא הנבחרים</button><label class="btn">ייבוא לוחות<input type="file" id="xIn" accept=".json,application/json" hidden></label></div><p id="xMsg" class="hint"></p>
+  <h2>הגדרות</h2>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px"><input type="checkbox" id="lockOpt" style="width:24px;height:24px;flex:none;margin-top:2px;padding:0"><span>נעילת כפתור העריכה בזמן שימוש בלוח (לחיצה ארוכה ופתרון תרגיל חיבור). כשזה כבוי, לחיצה אחת על הכפתור פותחת את תפריט המורה. ההגדרה נשמרת במכשיר הזה.</span></label>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px;margin-top:12px"><input type="checkbox" id="fsOpt" style="width:24px;height:24px;flex:none;margin-top:2px;padding:0"><span>פתיחת הלוח במסך מלא כברירת מחדל. בכל מקרה יש בלוח כפתור קטן ⛶ למעבר למסך מלא.</span></label>
+  <h2>סמלים</h2><p id="libInfo" class="hint"></p>
+  <div class="row">
+    <label class="btn">בחירת תיקייה<input type="file" id="fDir" webkitdirectory multiple hidden></label>
+    <label class="btn">בחירת קבצים<input type="file" id="fFiles" accept="image/*" multiple hidden></label>
+    <button class="btn" id="mng">ניהול סמלים אישיים</button>
+    <button class="btn" id="clrLib">ניקוי סמלים אישיים</button>
+  </div>
+  <p class="hint">סמלים משותפים נטענים לבד מהאתר. אפשר להוסיף כאן גם סמלים אישיים מהמכשיר (שם הקובץ הוא המילה: כלב.png, כלב 2.png).</p>
+</div></div>
+
+<div class="screen" id="create"><div class="pad">
+  <h1>לוח חדש</h1>
+  <label for="words">המילים (כל מילה בשורה, או מופרדות בפסיק)</label>
+  <textarea id="words" rows="7"></textarea>
+  <label>אופן ההצגה</label>
+  <div class="seg" id="lay"><button data-v="v" class="on">לאורך</button><button data-v="h">לרוחב</button><button data-v="g">משבצות</button></div>
+  <div id="gridSz" class="row" hidden><label>שורות <input type="number" id="gr" min="1" max="8" value="2"></label><label>עמודות <input type="number" id="gc" min="1" max="8" value="3"></label></div>
+  <div class="row"><button class="btn main" id="mk">צור</button><button class="btn" id="cBack">חזרה</button></div>
+</div></div>
+
+<div class="screen" id="edit">
+  <div class="bar">
+    <button class="btn" id="eBack">חזרה</button>
+    <button class="btn" id="undo" disabled>↶ ביטול</button>
+    <span id="bgs" title="צבע רקע"></span>
+    <button class="btn" id="addC">+ תא</button>
+    <button class="btn" id="eStr">מבנה</button>
+    <button class="btn" id="eWords">מילים</button>
+    <button class="btn" id="eSel">בחירת תאים</button>
+    <button class="btn" id="eSave">שמירה בשם</button>
+    <button class="btn main" id="eOnce">שימוש חד-פעמי</button>
+  </div>
+  <div class="board" id="eb"></div>
+  <div class="selbar" id="gapbar" hidden><b>מרווח בין תאים</b><input type="range" id="gapr" min="0" max="76" step="1"><button class="btn main sm" id="gapok">סיום</button></div>
+  <div class="selbar" id="selbar" hidden><b id="selcnt"></b><button class="btn" id="sall2">בחירת הכל</button><span class="sw" id="selsw"></span><button class="btn warn" id="sdelsel">🗑 מחיקה</button></div>
+</div>
+
+<div class="screen" id="use"><div class="board" id="ub"></div><button id="gear" aria-label="עריכה">✎</button><button id="fsb" aria-label="מסך מלא">⛶</button><div id="toast" hidden></div></div>
+
+<div id="modal" hidden><div id="mc"></div></div>
+<div id="busy" hidden>יוצר את הלוח…</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* ---------- storage ---------- */
+const db=new Promise((res,rej)=>{const r=indexedDB.open('visual-schedule',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('lib',{keyPath:'id',autoIncrement:true});d.createObjectStore('boards',{keyPath:'id'});d.createObjectStore('meta')};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function tx(st,mode,fn){const d=await db;return new Promise((res,rej)=>{const t=d.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+
+/* ---------- words, colors ---------- */
+const norm=w=>String(w).replace(/[\u0591-\u05C7]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+const generic=n=>{const b=n.replace(/\.[^.]+$/,'');return /^(img|dsc|pxl|image|photo|screenshot|picsart|whatsapp|signal|received|\d)/i.test(b)||(!/[\u0590-\u05FF]/.test(b)&&/\d{3,}/.test(b))};
+const fileKey=n=>norm(n.replace(/\.[^.]+$/,'').replace(/_/g,' ').replace(/[\s\-]*\(?\d+\)?$/,''));
+const ADJ=new Set('שמח עצוב כועס פוחד מפחד מתרגש עייף רעב צמא כואב חולה גאה מופתע משועמם מבואס לחוץ רגוע קר חם גדול קטן יפה טוב רע מהיר איטי חזק חלש נקי מלוכלך לבן אדום כחול ירוק צהוב שחור כתום סגול ורוד חום אפור שמחה עצבות כעס פחד אהבה בושה קנאה דאגה גאווה התרגשות שקט רועש מלא ריק ישן חדש כבד קל יבש רטוב נעים מצחיק מפחיד'.split(' '));
+const OTH=new Set('אני אתה את הוא היא אנחנו הם הן לא כן עוד די בבקשה תודה סליחה שלום מה מי איפה למה מתי אולי גם עם של אל על רוצה אפשר צריך יש אין עכשיו קודם ואז הכל רגע'.split(' '));OTH.add('אחר כך');
+const NOTV=new Set('לבן לחם לוח ליצן לימון לב לילה לשון לגו לבנה'.split(' '));
+function kind(w){w=norm(w);if([w,w.replace(/(ה|ת)$/,''),w.replace(/(ים|ות)$/,'')].some(x=>ADJ.has(x)))return'adj';if(OTH.has(w))return'oth';const f=w.split(' ')[0];if(/^ל.{2,}/.test(f)&&!NOTV.has(f))return'verb';return'noun'}
+const COL={noun:'#FFF59D',verb:'#C8F2C2',adj:'#FFC9DE',oth:'#FFFFFF'};
+const PAL=['#FFFFFF','#FFF59D','#C8F2C2','#FFC9DE','#BFE3FF','#FFD9B0','#E1CCFF','#BDF0E8','#E8E8E8','#F5E6C8'];
+const BGS=['#FFFFFF','#F2F2F2','#DCEBFF','#FFF8E1','#E3F6E1','#EEE4FA','#3A3F4B','#000000'];
+
+/* ---------- images ---------- */
+let lib=[];
+let remote=null;
+async function loadRemote(){
+  if(remote)return remote;
+  let names=null,c=null;try{c=JSON.parse(localStorage.getItem('symNames'))}catch(e){}
+  if(c&&Date.now()-c.t<36e5)names=c.names;
+  const m=location.hostname.match(/^(.+)\.github\.io$/),repo=location.pathname.split('/')[1];
+  if(!names&&m&&repo){try{const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/symbols`);
+    if(r.ok){names=(await r.json()).filter(f=>f.type==='file').map(f=>f.name);try{localStorage.setItem('symNames',JSON.stringify({t:Date.now(),names}))}catch(e){}}}catch(e){}}
+  if(!names&&c)names=c.names;
+  remote=(names||[]).filter(n=>/\.(png|jpe?g|gif|webp|svg)$/i.test(n)).map(n=>({name:n,key:fileKey(n),url:'symbols/'+encodeURIComponent(n),remote:true}));
+  return remote}
+const getBlob=x=>x.blob?Promise.resolve(x.blob):fetch(x.url).then(r=>r.blob());
+const loadLib=async()=>{const own=(await tx('lib','readonly',s=>s.getAll()))||[];lib=own.concat(await loadRemote());lib.sort((a,b)=>a.name.localeCompare(b.name,'he'))};
+const localFor=(w,loose)=>{const k=norm(w);if(!k)return[];const e=lib.filter(x=>x.key===k);return e.length||!loose?e:lib.filter(x=>x.key&&(x.key.includes(k)||k.includes(x.key)))};
+function toData(src,revoke){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res(revoke?null:src)}if(revoke)URL.revokeObjectURL(src)};
+  im.onerror=()=>{if(revoke)URL.revokeObjectURL(src);res(revoke?null:src)};im.src=src})}
+const localData=b=>toData(URL.createObjectURL(b),true);
+async function arasaac(q){try{const r=await fetch('https://api.arasaac.org/v1/pictograms/he/search/'+encodeURIComponent(q));if(!r.ok)return[];return(await r.json()).slice(0,18).map(p=>p._id)}catch(e){return[]}}
+const aUrl=id=>`https://static.arasaac.org/pictograms/${id}/${id}_300.png`;
+
+/* ---------- screens ---------- */
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+const modal=on=>{$('#modal').hidden=!on;if(on){const m=$('#mc');m.style.pointerEvents='none';setTimeout(()=>{m.style.pointerEvents=''},450)}};
+let confirmKey=null;
+function twoStep(btn,key,label,fn){btn.onclick=()=>{if(confirmKey===key){confirmKey=null;fn()}else{confirmKey=key;const o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(confirmKey===key){confirmKey=null;btn.textContent=o}},3000)}}}
+
+const sortPref=()=>{try{return localStorage.getItem('mngSort')||'az'}catch(e){return'az'}};
+function sortLib(arr){return arr.slice().sort(sortPref()==='new'?((a,b)=>(b.t||0)-(a.t||0)||(b.id||0)-(a.id||0)):((a,b)=>(a.key||a.name).localeCompare(b.key||b.name,'he')))}
+function manage(){
+  const mine=sortLib(lib.filter(x=>!x.remote));
+  $('#mc').innerHTML=`<h2>סמלים אישיים</h2><p class="hint">אפשר לתת לכל תמונה את המילה שלה. תמונה תופיע בחיפוש רק כשכותבים מילה דומה לשמה.</p><div class="row"><label>סדר: <select id="msort"><option value="az">א-ב</option><option value="new">לפי זמן שינוי (חדש למעלה)</option></select></label></div><div id="ml"></div><div class="row"><button class="btn main" id="mdone">סיום</button></div>`;
+  modal(true);const box=$('#ml');$('#msort').value=sortPref();$('#msort').onchange=e=>{try{localStorage.setItem('mngSort',e.target.value)}catch(_){}manage()};
+  if(!mine.length)box.innerHTML='<p class="hint">אין סמלים אישיים.</p>';
+  mine.forEach(x=>{const r=document.createElement('div');r.className='mrow';
+    const im=new Image();im.loading='lazy';im.src=URL.createObjectURL(x.blob);im.className='th';
+    const inp=document.createElement('input');inp.value=x.key;inp.placeholder='מילה (ללא שם)';
+    inp.onchange=async()=>{x.key=norm(inp.value);await tx('lib','readwrite',s=>s.put(x))};
+    const del=document.createElement('button');del.className='btn warn';del.textContent='מחיקה';
+    twoStep(del,'ml'+x.id,'לאשר',async()=>{await tx('lib','readwrite',s=>s.delete(x.id));await loadLib();manage()});
+    r.append(im,inp,del);box.appendChild(r)});
+  $('#mdone').onclick=()=>{modal(false);home()}}
+let BS=[];const openF=new Set();
+function chips(box,input){const fs=[...new Set(BS.map(b=>b.folder).filter(Boolean))];
+  fs.forEach(f=>{const b=document.createElement('button');b.className='btn';b.textContent='📁 '+f;b.onclick=()=>input.value=f;box.appendChild(b)})}
+function folderModal(title,cur,fn,req){
+  $('#mc').innerHTML=`<h2>${title}</h2><label for="fn">שם התיקייה${req?'':' (ריק = ללא תיקייה)'}</label><input id="fn" value="${esc(cur)}"><div class="row" id="fch"></div><div class="row"><button class="btn main" id="ok">אישור</button><button class="btn" id="no">ביטול</button></div>`;
+  modal(true);if(!req)chips($('#fch'),$('#fn'));
+  $('#no').onclick=()=>modal(false);
+  $('#ok').onclick=()=>{const v=$('#fn').value.trim();if(req&&!v)return;modal(false);fn(v)}}
+async function home(){
+  show('home');$('#lockOpt').checked=locked();$('#fsOpt').checked=fsDef();$('#xMsg').textContent='';await loadLib();
+  const bs=(await tx('boards','readonly',s=>s.getAll()))||[];BS=bs;
+  const box=$('#saved');box.innerHTML=bs.length?'':'<p class="hint">אין עדיין לוחות שמורים.</p>';
+  bs.sort((a,b)=>b.id-a.id);
+  const item=b=>{const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<input type="checkbox" class="sel" data-id="${b.id}"><b>${esc(b.name)}</b><div class="acts"><button class="btn main u">שימוש</button><button class="btn e">עריכה</button><button class="btn mv">תיקייה</button><button class="btn warn x">מחיקה</button></div>`;
+    d.querySelector('.u').onclick=()=>startUse(JSON.parse(JSON.stringify(b)),false);
+    d.querySelector('.e').onclick=()=>{B=JSON.parse(JSON.stringify(b));openEditor()};
+    d.querySelector('.mv').onclick=()=>folderModal('העברה לתיקייה',b.folder||'',async f=>{b.folder=f;await tx('boards','readwrite',s=>s.put(b));home()});
+    twoStep(d.querySelector('.x'),'del'+b.id,'לאשר מחיקה',async()=>{await tx('boards','readwrite',s=>s.delete(b.id));home()});
+    return d};
+  const fs=[...new Set(bs.map(b=>b.folder).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
+  fs.forEach(f=>{const mine=bs.filter(b=>b.folder===f),det=document.createElement('details');det.className='fold';det.open=openF.has(f);
+    det.innerHTML=`<summary><input type="checkbox" class="fsel"><b>📁 ${esc(f)}</b><span class="hint">(${mine.length})</span><button class="btn rn">שינוי שם</button></summary><div class="fb"></div>`;
+    det.ontoggle=()=>det.open?openF.add(f):openF.delete(f);
+    const fb=det.querySelector('.fb');mine.forEach(b=>fb.appendChild(item(b)));
+    det.querySelector('.fsel').onclick=e=>{e.stopPropagation();fb.querySelectorAll('.sel').forEach(c=>c.checked=e.target.checked)};
+    det.querySelector('.rn').onclick=ev=>{ev.preventDefault();ev.stopPropagation();
+      folderModal('שינוי שם התיקייה',f,async n=>{if(!n)return;for(const b of mine){b.folder=n;await tx('boards','readwrite',s=>s.put(b))}openF.add(n);home()},true)};
+    box.appendChild(det)});
+  bs.filter(b=>!b.folder).forEach(b=>box.appendChild(item(b)));
+  const names=new Set(lib.map(x=>x.key));
+  $('#libInfo').textContent=lib.length?`${lib.length} תמונות, ${names.size} מילים.`:'עדיין לא נטענו סמלים. בלי תמונות מהתיקייה, הסמלים יוצעו מ-ARASAAC (דורש אינטרנט).';
+}
+async function importFiles(files){
+  for(const f of files){if(!(f.type||'').startsWith('image/')&&!/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name))continue;
+    if(lib.some(x=>x.blob&&x.name===f.name&&x.blob.size===f.size))continue;
+    await tx('lib','readwrite',s=>s.add({name:f.name,key:generic(f.name)?'':fileKey(f.name),blob:f,t:f.lastModified||Date.now()}));await loadLib()}
+  await home();if(lib.some(x=>!x.remote&&!x.key))manage()}
+$('#fDir').onchange=e=>importFiles([...e.target.files]);
+$('#fFiles').onchange=e=>importFiles([...e.target.files]);
+$('#mng').onclick=()=>manage();
+twoStep($('#clrLib'),'lib','לאשר ניקוי',async()=>{await tx('lib','readwrite',s=>s.clear());home()});
+$('#xAll').onclick=()=>{const cs=[...document.querySelectorAll('.sel')];const all=cs.every(c=>c.checked);cs.forEach(c=>c.checked=!all)};
+$('#xOut').onclick=async()=>{
+  const ids=[...document.querySelectorAll('.sel')].filter(c=>c.checked).map(c=>+c.dataset.id),out=BS.filter(b=>ids.includes(b.id));
+  if(!out.length){$('#xMsg').textContent='לא נבחרו לוחות.';return}
+  const f=new File([JSON.stringify({app:'dkalim-symbols',boards:out})],'dkalim-boards.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  $('#xMsg').textContent='הקובץ נשמר במכשיר.'};
+$('#xIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const arr=(JSON.parse(await f.text()).boards||[]).filter(b=>b&&Array.isArray(b.slots)&&b.rows&&b.cols);if(!arr.length)throw 0;
+    const names=new Set(BS.map(b=>b.name));let n=0;
+    for(const b of arr){const nm=b.name||'לוח';let k=nm,i=2;while(names.has(k))k=nm+' ('+(i++)+')';b.name=k;names.add(k);b.id=Date.now()+n++;await tx('boards','readwrite',s=>s.put(b))}
+    await home();$('#xMsg').textContent=`יובאו ${arr.length} לוחות.`}
+  catch(err){$('#xMsg').textContent='הקובץ לא תקין.'}};
+$('#newB').onclick=()=>{$('#words').value='';szTouched=false;show('create')};
+$('#cBack').onclick=home;
+
+/* ---------- create ---------- */
+let L='v',szTouched=false,B=null;
+document.querySelectorAll('#lay button').forEach(b=>b.onclick=()=>{L=b.dataset.v;document.querySelectorAll('#lay button').forEach(x=>x.classList.toggle('on',x===b));$('#gridSz').hidden=L!=='g'});
+const wordList=()=>$('#words').value.split(/[\n,،]+/).map(s=>s.trim()).filter(Boolean);
+$('#words').oninput=()=>{if(szTouched)return;const n=wordList().length||1,c=Math.min(4,Math.ceil(Math.sqrt(n)));$('#gc').value=c;$('#gr').value=Math.ceil(n/c)};
+$('#gr').oninput=$('#gc').oninput=()=>szTouched=true;
+async function makeCell(w,dfl){let img=null;const loc=localFor(w);
+  if(dfl[norm(w)])img=dfl[norm(w)];
+  else if(loc.length)img=await localData(await getBlob(loc[0]));
+  else{const ids=await arasaac(w);if(ids.length)img=await toData(aUrl(ids[0]))}
+  const cl=(await getColors())[norm(w)];
+  return{label:w,key:norm(w),color:cl||COL[kind(w)],auto:!cl,cc:cl?norm(w):undefined,img}}
+$('#mk').onclick=async()=>{
+  const words=wordList();if(!words.length){$('#words').focus();return}
+  $('#busy').hidden=false;const dfl=await getDefaults();
+  const cells=await Promise.all(words.map(w=>makeCell(w,dfl)));
+  $('#busy').hidden=true;
+  B={layout:L,bg:'#FFFFFF',name:'',slots:cells};
+  if(L==='g'){const c=Math.max(1,Math.min(8,+$('#gc').value||3));let r=Math.max(1,Math.min(8,+$('#gr').value||2));r=Math.max(r,Math.ceil(cells.length/c));B.cols=c;B.rows=r;while(B.slots.length<r*c)B.slots.push(null)}
+  else fit();
+  openEditor();
+};
+function fit(){const n=Math.max(1,B.slots.length);if(B.layout==='v'){B.rows=n;B.cols=1}else{B.rows=1;B.cols=n}}
+
+/* ---------- render ---------- */
+const gxOf=b=>b.gx!=null?b.gx:(b.gap>2?(b.gap-2)*Math.min(innerWidth,innerHeight)/100:0);
+function layoutOf(b){const C=b.cols,R=b.rows,cov=new Array(b.slots.length).fill(false),eff={};
+  b.slots.forEach((c,i)=>{if(!c||cov[i])return;const r=Math.floor(i/C),q=i%C,rs=Math.max(1,Math.min(c.rs||1,R-r)),cs=Math.max(1,Math.min(c.cs||1,C-q));eff[i]=[rs,cs];
+    for(let y=r;y<r+rs;y++)for(let x=q;x<q+cs;x++){const j=y*C+x;if(j!==i&&j<cov.length)cov[j]=true}});
+  return{cov,eff}}
+let selMode=false;const SEL=new Set();
+function render(el,b,hl){
+  const edit=el.id==='eb',{cov,eff}=layoutOf(b);
+  el.style.background=b.bg;el.style.gap=`calc(2vmin + ${gxOf(b)}px)`;el.style.gridTemplateColumns=`repeat(${b.cols},minmax(0,1fr))`;el.style.gridTemplateRows=`repeat(${b.rows},minmax(0,1fr))`;el.innerHTML='';
+  b.slots.forEach((c,i)=>{if(cov[i]||(!c&&!edit))return;
+    const r=Math.floor(i/b.cols),q=i%b.cols,sp=eff[i]||[1,1];
+    const d=document.createElement('div');d.className='cell'+(c?'':' empty')+(hl&&hl.has(i)?' hl':'')+(edit&&selMode&&SEL.has(i)?' selc':'');
+    d.dataset.i=i;d.style.gridArea=`${r+1} / ${q+1} / span ${sp[0]} / span ${sp[1]}`;
+    if(c){d.style.background=c.color;if(c.img){const im=new Image();im.src=c.img;im.draggable=false;d.appendChild(im)}
+      const t=document.createElement('span');t.textContent=c.label;d.appendChild(t);
+      if(edit&&!selMode)['tl','tr','bl','br'].forEach(k=>{const h=document.createElement('i');h.className='rz '+k;h.dataset.k=k;d.appendChild(h)})}
+    el.appendChild(d)})}
+
+/* ---------- editor ---------- */
+let H=[];
+const updUndo=()=>{const u=$('#undo');if(u)u.disabled=!H.length};
+const snap=()=>{H.push(JSON.stringify(B));if(H.length>20)H.shift();updUndo()};
+function undo(){if(!H.length)return;SEL.clear();B=JSON.parse(H.pop());draw();bgDots();updUndo()}
+$('#undo').onclick=undo;
+function openEditor(){H=[];$('#gapbar').hidden=true;selMode=false;SEL.clear();$('#eSel').textContent='בחירת תאים';$('#selbar').hidden=true;show('edit');draw();bgDots()}
+let HL=null;
+const draw=()=>{render($('#eb'),B,HL);updUndo();updSel()};
+function bgDots(){const s=$('#bgs');s.innerHTML='';BGS.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.className=B.bg===c?'on':'';i.onclick=()=>{snap();B.bg=c;draw();bgDots()};s.appendChild(i)})}
+let drag=null,rz=null;
+function moveRz(e){const R=eb.getBoundingClientRect(),st=getComputedStyle(eb);
+  const L=R.left+parseFloat(st.paddingLeft),Rt=R.right-parseFloat(st.paddingRight),T=R.top+parseFloat(st.paddingTop),Bt=R.bottom-parseFloat(st.paddingBottom);
+  const cl=(v,m)=>Math.max(0,Math.min(m-1,v));
+  const gx=parseFloat(st.columnGap)||0,gy=parseFloat(st.rowGap)||0,cw=(Rt-L-gx*(B.cols-1))/B.cols+gx,ch=(Bt-T-gy*(B.rows-1))/B.rows+gy;
+  const q=cl(Math.floor((Rt-e.clientX)/cw),B.cols),y=cl(Math.floor((e.clientY-T)/ch),B.rows);
+  const o=rz.o,k=rz.k,n={...o};
+  if(k[0]==='b')n.r1=Math.max(y,o.r0);else n.r0=Math.min(y,o.r1);
+  if(k[1]==='l')n.c1=Math.max(q,o.c0);else n.c0=Math.min(q,o.c1);
+  rz.n=n;rz.c.style.gridArea=`${n.r0+1} / ${n.c0+1} / ${n.r1+2} / ${n.c1+2}`;rz.c.style.zIndex=5}
+function endRz(){const r=rz,n=r.n,o=r.o;rz=null;
+  if(n&&(n.r0!==o.r0||n.c0!==o.c0||n.r1!==o.r1||n.c1!==o.c1)){
+    snap();const C=B.cols,i=r.i,j=n.r0*C+n.c0,cell=B.slots[i];
+    cell.rs=n.r1-n.r0+1;cell.cs=n.c1-n.c0+1;
+    if(j!==i){const x=B.slots[j];B.slots[j]=cell;B.slots[i]=x||null}
+    B.slots.forEach((y,k)=>{if(!y||y===cell||(y.rs||1)*(y.cs||1)===1)return;const a=Math.floor(k/C),b=k%C;
+      if(a>=n.r0&&a<=n.r1&&b>=n.c0&&b<=n.c1)return;
+      if(a+(y.rs||1)-1<n.r0||a>n.r1||b+(y.cs||1)-1<n.c0||b>n.c1)return;
+      if(n.r0>a)y.rs=n.r0-a;else if(n.c0>b)y.cs=n.c0-b})}
+  draw()}
+function openGap(){modal(false);if(selMode)setSel(false);snap();$('#gapr').value=Math.round(gxOf(B));$('#gapbar').hidden=false}
+$('#gapr').oninput=e=>{B.gx=+e.target.value;delete B.gap;draw()};
+$('#gapok').onclick=()=>{$('#gapbar').hidden=true;if(H.length&&H[H.length-1]===JSON.stringify(B))H.pop();updUndo()};
+function setSel(on){selMode=on;SEL.clear();$('#eSel').textContent=on?'סיום בחירה':'בחירת תאים';$('#selbar').hidden=!on;draw()}
+function updSel(){$('#selcnt').textContent=SEL.size?`נבחרו ${SEL.size}`:'בחרי תאים';$('#sdelsel').disabled=!SEL.size}
+$('#eSel').onclick=()=>setSel(!selMode);
+PAL.forEach(p=>{const d=document.createElement('i');d.style.background=p;d.onclick=()=>{if(!SEL.size)return;snap();SEL.forEach(i=>{const c=B.slots[i];if(c){c.color=p;c.auto=false;c.cc=norm(c.label)}});draw()};$('#selsw').appendChild(d)});
+$('#sall2').onclick=()=>{const{cov}=layoutOf(B);B.slots.forEach((c,i)=>{if(c&&!cov[i])SEL.add(i)});draw()};
+$('#sdelsel').onclick=()=>{if(!SEL.size)return;snap();
+  if(B.layout==='g')SEL.forEach(i=>B.slots[i]=null);else{B.slots=B.slots.filter((_,i)=>!SEL.has(i));fit()}
+  setSel(false)};
+const eb=$('#eb');
+eb.onpointerdown=e=>{const c=e.target.closest('.cell');if(!c)return;if(e.target.classList.contains('rz')){{const i=+c.dataset.i,sp=layoutOf(B).eff[i]||[1,1],r0=Math.floor(i/B.cols),c0=i%B.cols;rz={i,c,k:e.target.dataset.k,o:{r0,c0,r1:r0+sp[0]-1,c1:c0+sp[1]-1}}}try{e.target.setPointerCapture(e.pointerId)}catch(_){}e.target.classList.add('on');c.classList.add('rzing');try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}return}drag={i:+c.dataset.i,x:e.clientX,y:e.clientY,on:false,c}};
+eb.onpointermove=e=>{if(rz){moveRz(e);return}if(!drag)return;
+  if(!drag.on){if(selMode||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<12||!B.slots[drag.i])return;
+    drag.on=true;const g=drag.g=drag.c.cloneNode(true);g.classList.add('ghost');g.style.width=drag.c.offsetWidth+'px';g.style.height=drag.c.offsetHeight+'px';document.body.appendChild(g);drag.c.classList.add('lift')}
+  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'};
+eb.onpointerup=e=>{if(rz){endRz();return}if(!drag)return;const d=drag;drag=null;
+  if(d.on){d.g.remove();d.c.classList.remove('lift');const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');
+    if(t&&eb.contains(t)){const j=+t.dataset.i;if(j!==d.i){snap();[B.slots[d.i],B.slots[j]]=[B.slots[j],B.slots[d.i]];draw()}}}
+  else if(selMode){if(B.slots[d.i]){SEL.has(d.i)?SEL.delete(d.i):SEL.add(d.i);draw()}}
+  else openSheet(d.i)};
+eb.onpointercancel=()=>{if(rz){rz=null;draw();return}if(drag){drag.g&&drag.g.remove();drag.c.classList.remove('lift');drag=null}};
+
+$('#addC').onclick=()=>{let i;snap();
+  if(B.layout==='g'){i=B.slots.indexOf(null);if(i<0){B.slots.push(...Array(B.cols).fill(null));B.rows++;i=B.slots.length-B.cols}}
+  else{B.slots.push(null);fit();i=B.slots.length-1}
+  draw();openSheet(i,true)};
+
+function clearable(inp,cb){const w=document.createElement('span');w.className='clr';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  const x=document.createElement('button');x.type='button';x.className='clrx';x.textContent='✕';x.hidden=!inp.value;
+  x.onclick=()=>{inp.value='';x.hidden=true;inp.focus();cb&&cb()};w.appendChild(x);inp.addEventListener('input',()=>{x.hidden=!inp.value});return x}
+const PICK=new WeakMap();
+const addPick=(c,d)=>{const l=PICK.get(c)||[];l.unshift(d);PICK.set(c,l)};
+function openSheet(i,nosnap){
+  if(!nosnap)snap();
+  let c=B.slots[i];if(!c){c={label:'',key:'',color:'#FFFFFF',auto:true,img:null};B.slots[i]=c}
+  $('#mc').innerHTML=`<div class="row" style="margin-top:0"><button class="btn main" id="sok" style="flex:1;font-size:17px;padding:12px">✓ סיום עריכה</button><button class="btn warn sm" id="sdel">🗑 מחיקת תא</button></div>
+  <div class="row"><label class="btn sm">📷 צילום<input type="file" accept="image/*" capture="environment" id="scam" hidden></label><label class="btn sm">🖼 גלריה<input type="file" accept="image/*" id="sgal" hidden></label><button class="btn sm" id="sedit">✂ עריכת תמונה</button><button class="btn sm" id="sno">ללא סמל</button></div>
+  <label for="sn">שם התא</label><input id="sn" value="${esc(c.label)}"><label>צבע</label><div id="sc" class="sw"></div>
+  <label for="sq">חיפוש סמל (שם התא לא ישתנה)</label><div class="row"><input id="sq" value="${esc(c.label)}"><button class="btn" id="sgo">חיפוש</button></div><div id="sr" class="res"></div>
+  <div class="row"><button class="btn" id="sall">כל הסמלים השמורים</button><button class="btn" id="sweb">🌐 חיפוש באינטרנט</button></div>`;
+  modal(true);$('#mc').scrollTop=0;
+  const sn=$('#sn'),sq=$('#sq');
+  const dots=()=>{const s=$('#sc');s.innerHTML='';PAL.forEach(p=>{const d=document.createElement('i');d.style.background=p;d.className=c.color===p?'on':'';d.onclick=()=>{c.color=p;c.auto=false;c.cc=norm(c.label);draw();dots()};s.appendChild(d)})};dots();
+  const thumb=(src,fn)=>{const t=new Image();t.src=src;t.className='th';t.onclick=async()=>{document.querySelectorAll('#sr .th').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');await fn();c.cf=norm(c.label);draw();try{$('#mc').scrollTo({top:0,behavior:'smooth'})}catch(_){$('#mc').scrollTop=0}};return t};
+  async function run(){const r=$('#sr'),q=norm(sq.value);if(!r)return;r.innerHTML='';
+    (PICK.get(c)||[]).forEach(d=>{const t=thumb(d,async()=>{c.img=d;c.pend=true});if(d===c.img)t.classList.add('sel');r.appendChild(t)});
+    if(!q)return;
+    localFor(q,true).forEach(x=>r.appendChild(thumb(x.url||URL.createObjectURL(x.blob),async()=>{c.img=await localData(await getBlob(x));c.pend=false})));
+    const p=document.createElement('p');p.className='hint';p.textContent='מחפש ב-ARASAAC…';r.appendChild(p);
+    const ids=await arasaac(q);p.remove();if(!$('#sr')||norm(sq.value)!==q)return;
+    if(!ids.length&&!r.children.length){p.textContent='לא נמצאו סמלים';r.appendChild(p)}
+    ids.forEach(id=>r.appendChild(thumb(aUrl(id),async()=>{c.img=await toData(aUrl(id));c.pend=false})))}
+  let tm;
+  sn.oninput=()=>{c.label=sn.value.trim();if(c.auto&&c.label){c.color=COL[kind(c.label)];dots()}draw();
+    clearTimeout(tm);tm=setTimeout(()=>{if(c.label){setSq(c.label);run()}},600)};
+  const sqx=clearable(sq,()=>run());let st;const setSq=v=>{sq.value=v;sqx.hidden=!v};
+  sq.oninput=()=>{clearTimeout(st);st=setTimeout(run,500)};
+  sq.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(st);run()}};
+  $('#sgo').onclick=run;
+  $('#sno').onclick=()=>{c.img=null;c.pend=false;draw();run()};
+  const gone=()=>{if(B.layout==='g')B.slots[i]=null;else{B.slots.splice(i,1);fit()}};
+  const close=()=>{modal(false);if(H.length&&H[H.length-1]===JSON.stringify(B))H.pop();draw()};
+  $('#sdel').onclick=()=>{gone();close()};
+  $('#sok').onclick=()=>{if(!c.label&&!c.img&&B.slots[i]===c)gone();close()};
+  const back=()=>openSheet(i,true);
+  async function addPic(src){const out=await cropEdit(src);
+    if(out){c.img=out;c.cf=norm(c.label);c.pend=true;addPick(c,out);draw()}
+    back()}
+  $('#scam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addPic(URL.createObjectURL(f))};
+  $('#sgal').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addPic(URL.createObjectURL(f))};
+  $('#sedit').onclick=()=>{if(c.img)addPic(c.img)};
+  $('#sall').onclick=()=>browseAll(c,back);
+  $('#sweb').onclick=()=>webSearch(c,back,addPic);
+  run();
+}
+function browseAll(c,back){
+  $('#mc').innerHTML=`<div class="hdr"><h2>כל הסמלים השמורים</h2><button class="btn sm" id="bback">✕ חזרה</button></div><input id="bq" placeholder="סינון לפי שם"><div class="res big" id="ball"></div>`;
+  const fill=()=>{const q=norm($('#bq').value),r=$('#ball');r.innerHTML='';
+    sortLib(lib.filter(x=>!q||x.key.includes(q))).slice(0,200).forEach(x=>{const w=document.createElement('div');w.className='bw';
+      const im=new Image();im.loading='lazy';im.src=x.url||URL.createObjectURL(x.blob);im.className='th';
+      const t=document.createElement('div');t.className='hint';t.textContent=x.key||'(ללא שם)';w.append(im,t);
+      w.onclick=async()=>{const d=await localData(await getBlob(x));c.img=d;c.cf=norm(c.label);c.pend=false;addPick(c,d);draw();back()};r.appendChild(w)})};
+  clearable($('#bq'),fill);$('#bq').oninput=fill;
+  fill();$('#bback').onclick=back}
+function webSearch(c,back,pick){
+  $('#mc').innerHTML=`<div class="hdr"><h2>חיפוש באינטרנט</h2><button class="btn sm" id="wback">✕ חזרה</button></div><input id="wq" placeholder="מילה לחיפוש"><p class="hint">תוצאות מ-Wikimedia Commons. אפשר גם לחפש בגוגל, לשמור בגלריה ולבחור משם.</p><div class="res big" id="wr"></div>`;
+  const wq=$('#wq');wq.value=c.label||'';let tm,seq=0;
+  async function go(){const q=wq.value.trim(),r=$('#wr'),my=++seq;if(!r)return;if(!q){r.innerHTML='';return}r.innerHTML='<p class="hint">מחפש…</p>';
+    try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|mime&iiurlwidth=400&gsrsearch='+encodeURIComponent(q);
+      const j=await(await fetch(u)).json();if(my!==seq)return;
+      const items=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).map(p=>p.imageinfo&&p.imageinfo[0]).filter(x=>x&&x.thumburl&&/^image\//.test(x.mime||''));
+      r.innerHTML=items.length?'':'<p class="hint">לא נמצאו תמונות.</p>';
+      items.forEach(x=>{const t=new Image();t.src=x.thumburl;t.className='th';t.onclick=()=>pick(x.thumburl);r.appendChild(t)})}
+    catch(e){if(my===seq)r.innerHTML='<p class="hint">החיפוש נכשל (בדקי חיבור לאינטרנט).</p>'}}
+  clearable(wq,go);wq.oninput=()=>{clearTimeout(tm);tm=setTimeout(go,600)};wq.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);go()}};
+  $('#wback').onclick=back;if(c.label)go()}
+function cropEdit(src){return new Promise(res=>{
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onerror=()=>{$('#mc').innerHTML='<p>לא הצלחתי לטעון את התמונה.</p><div class="row"><button class="btn" id="cx">חזרה</button></div>';$('#cx').onclick=()=>res(null)};
+  im.onload=()=>{
+    const k0=Math.min(1,1200/Math.max(im.width,im.height));
+    let W=document.createElement('canvas');W.width=Math.round(im.width*k0);W.height=Math.round(im.height*k0);W.getContext('2d').drawImage(im,0,0,W.width,W.height);
+    $('#mc').innerHTML=`<h2>עריכת תמונה</h2><div class="row"><button class="btn sm" id="rl">↺ סיבוב</button><button class="btn sm" id="rr">↻ סיבוב</button><button class="btn sm" id="rf">איפוס חיתוך</button></div><canvas id="cv" style="touch-action:none;max-width:100%;border:1px solid #cfd8e0;border-radius:8px;display:block;margin:0 auto"></canvas><p class="hint">גוררים את הפינות כדי לחתוך, או את האמצע כדי להזיז.</p><div class="row"><button class="btn main" id="cok">אישור</button><button class="btn" id="cno">ביטול</button></div>`;
+    const cv=$('#cv'),ctx=cv.getContext('2d');let cr,sc,mode=null;
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    function setup(){const mw=Math.min(520,window.innerWidth-70),mh=Math.round(window.innerHeight*.5);sc=Math.min(mw/W.width,mh/W.height);
+      cv.width=Math.round(W.width*sc);cv.height=Math.round(W.height*sc);cr={x:0,y:0,w:cv.width,h:cv.height};paint()}
+    function paint(){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(W,0,0,cv.width,cv.height);
+      ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,cv.width,cr.y);ctx.fillRect(0,cr.y+cr.h,cv.width,cv.height-cr.y-cr.h);ctx.fillRect(0,cr.y,cr.x,cr.h);ctx.fillRect(cr.x+cr.w,cr.y,cv.width-cr.x-cr.w,cr.h);
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(cr.x,cr.y,cr.w,cr.h);
+      ctx.fillStyle='#e0662b';[[cr.x,cr.y],[cr.x+cr.w,cr.y],[cr.x,cr.y+cr.h],[cr.x+cr.w,cr.y+cr.h]].forEach(q=>ctx.fillRect(q[0]-8,q[1]-8,16,16))}
+    const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+    cv.onpointerdown=e=>{const[x,y]=pos(e);
+      const hit=[[cr.x,cr.y,'tl'],[cr.x+cr.w,cr.y,'tr'],[cr.x,cr.y+cr.h,'bl'],[cr.x+cr.w,cr.y+cr.h,'br']].find(q=>Math.hypot(q[0]-x,q[1]-y)<30);
+      if(hit)mode={k:hit[2],o:{...cr}};else if(x>cr.x&&x<cr.x+cr.w&&y>cr.y&&y<cr.y+cr.h)mode={k:'mv',sx:x,sy:y,o:{...cr}};else return;
+      try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+    cv.onpointermove=e=>{if(!mode)return;const[x,y]=pos(e),o=mode.o,M=30;
+      if(mode.k==='mv'){cr.x=clamp(o.x+x-mode.sx,0,cv.width-o.w);cr.y=clamp(o.y+y-mode.sy,0,cv.height-o.h)}
+      else{let x1=o.x,y1=o.y,x2=o.x+o.w,y2=o.y+o.h;
+        if(mode.k[1]==='l')x1=clamp(x,0,x2-M);else x2=clamp(x,x1+M,cv.width);
+        if(mode.k[0]==='t')y1=clamp(y,0,y2-M);else y2=clamp(y,y1+M,cv.height);
+        cr={x:x1,y:y1,w:x2-x1,h:y2-y1}}
+      paint()};
+    cv.onpointerup=cv.onpointercancel=()=>{mode=null};
+    const rot=cw=>{const N=document.createElement('canvas');N.width=W.height;N.height=W.width;const g=N.getContext('2d');
+      if(cw){g.translate(N.width,0);g.rotate(Math.PI/2)}else{g.translate(0,N.height);g.rotate(-Math.PI/2)}
+      g.drawImage(W,0,0);W=N;setup()};
+    $('#rl').onclick=()=>rot(false);$('#rr').onclick=()=>rot(true);$('#rf').onclick=()=>{cr={x:0,y:0,w:cv.width,h:cv.height};paint()};
+    $('#cno').onclick=()=>res(null);
+    $('#cok').onclick=()=>{try{const x=cr.x/sc,y=cr.y/sc,w=cr.w/sc,h=cr.h/sc,k=Math.min(1,400/Math.max(w,h));
+      const O=document.createElement('canvas');O.width=Math.max(1,Math.round(w*k));O.height=Math.max(1,Math.round(h*k));
+      O.getContext('2d').drawImage(W,x,y,w,h,0,0,O.width,O.height);res(O.toDataURL('image/png'))}catch(e){res(null)}};
+    setup()};
+  im.src=src})}
+const MAXD=10;
+function structure(){
+  const R=B.rows,C=B.cols;
+  $('#mc').innerHTML=`<h2>מבנה הלוח</h2><p class="hint">${R} שורות × ${C} עמודות. לחיצה על ✕ מוחקת את השורה או העמודה.</p>
+  <div class="row"><button class="btn" id="addR">+ שורה</button><button class="btn" id="addCo">+ עמודה</button></div>
+  <div class="row"><button class="btn" id="gapB">↔ התאמת מרווח בין התאים</button></div><div id="smap"></div><div id="sconf"></div><div class="row"><button class="btn main" id="sdone">סיום</button></div>`;
+  modal(true);
+  $('#gapB').onclick=openGap;
+  $('#addR').disabled=R>=MAXD;$('#addCo').disabled=C>=MAXD;
+  $('#addR').onclick=()=>{snap();B.slots.push(...Array(C).fill(null));B.rows++;B.layout='g';draw();structure()};
+  $('#addCo').onclick=()=>{snap();const n=[];for(let r=0;r<R;r++){n.push(...B.slots.slice(r*C,(r+1)*C),null)}B.slots=n;B.cols++;B.layout='g';draw();structure()};
+  const m=$('#smap');m.style.gridTemplateColumns=`auto repeat(${C},minmax(0,1fr))`;
+  m.appendChild(document.createElement('span'));
+  for(let c=0;c<C;c++){const b=document.createElement('button');b.className='btn warn x';b.textContent='✕';b.disabled=C<2;b.onclick=()=>delRC('c',c);m.appendChild(b)}
+  for(let r=0;r<R;r++){const b=document.createElement('button');b.className='btn warn x';b.textContent='✕';b.disabled=R<2;b.onclick=()=>delRC('r',r);m.appendChild(b);
+    for(let c=0;c<C;c++){const x=B.slots[r*C+c],d=document.createElement('div');d.className='pv'+(x?'':' e');if(x){d.style.background=x.color;d.textContent=x.label}m.appendChild(d)}}
+  $('#sdone').onclick=()=>modal(false);
+}
+function delRC(kind,idx){
+  const ids=[];for(let r=0;r<B.rows;r++)for(let c=0;c<B.cols;c++)if(kind==='r'?r===idx:c===idx)ids.push(r*B.cols+c);
+  const full=ids.filter(i=>B.slots[i]);
+  const go=()=>{snap();B.slots.forEach((c,i)=>{if(!c||ids.includes(i))return;const r=Math.floor(i/B.cols),q=i%B.cols;if(kind==='r'&&idx>r&&idx<r+(c.rs||1))c.rs--;if(kind==='c'&&idx>q&&idx<q+(c.cs||1))c.cs--});B.slots=B.slots.filter((_,i)=>!ids.includes(i));if(kind==='r')B.rows--;else B.cols--;B.layout='g';draw();structure()};
+  if(!full.length)return go();
+  $('#sconf').innerHTML=`<p><b>ב${kind==='r'?'שורה':'עמודה'} הזו יש ${full.length===1?'תא אחד':full.length+' תאים'} עם תוכן.</b> מה לעשות?</p><div class="row"><button class="btn warn" id="cy">למחוק בכל זאת</button><button class="btn" id="cm">להזיז את התאים קודם</button><button class="btn" id="cn">ביטול</button></div>`;
+  $('#cy').onclick=go;$('#cn').onclick=()=>{$('#sconf').innerHTML=''};
+  $('#cm').onclick=()=>{HL=new Set(full);modal(false);draw();setTimeout(()=>{HL=null;draw()},10000)};
+}
+$('#eStr').onclick=structure;
+function editWords(){
+  const labels=B.slots.filter(Boolean).map(c=>c.label);
+  $('#mc').innerHTML=`<h2>עריכת מילים</h2><p class="hint">כל שורה היא תא. תאים שלא שונו שומרים על הסמל והצבע שלהם. תאים חדשים או ששונו מקבלים סמל חדש.</p><textarea id="wt" rows="8">${esc(labels.join('\n'))}</textarea><div class="row"><button class="btn main" id="wok">עדכון</button><button class="btn" id="wno">ביטול</button></div>`;
+  modal(true);$('#wno').onclick=()=>modal(false);
+  $('#wok').onclick=async()=>{
+    const words=$('#wt').value.split(/[\n,،]+/).map(x=>x.trim()).filter(Boolean);if(!words.length)return;
+    modal(false);$('#busy').hidden=false;snap();
+    const dfl=await getDefaults(),pool=B.slots.filter(Boolean);
+    const cells=await Promise.all(words.map(w=>{const i=pool.findIndex(c=>norm(c.label)===norm(w));return i>=0?pool.splice(i,1)[0]:makeCell(w,dfl)}));
+    if(B.layout==='g'){
+      const occ=[],emp=[];B.slots.forEach((c,i)=>(c?occ:emp).push(i));
+      const t=occ.concat(emp),n=new Array(B.slots.length).fill(null);let rest=[];
+      cells.forEach((c,k)=>k<t.length?n[t[k]]=c:rest.push(c));
+      while(rest.length){const row=new Array(B.cols).fill(null);for(let j=0;j<B.cols&&rest.length;j++)row[j]=rest.shift();n.push(...row);B.rows++}
+      B.slots=n}
+    else{B.slots=cells;fit()}
+    $('#busy').hidden=true;draw()}}
+$('#eWords').onclick=editWords;
+$('#eBack').onclick=home;
+$('#eOnce').onclick=()=>startUse(JSON.parse(JSON.stringify(B)),true);
+$('#eSave').onclick=()=>{
+  $('#mc').innerHTML=`<h2>שמירת הלוח</h2><label for="nm">שם הלוח</label><input id="nm" value="${esc(B.name||'')}"><label for="nf">תיקייה (לא חובה)</label><input id="nf" value="${esc(B.folder||'')}"><div class="row" id="nch"></div><div class="row"><button class="btn main" id="ok">שמירה ושימוש</button><button class="btn" id="no">ביטול</button></div>`;
+  modal(true);chips($('#nch'),$('#nf'));
+  $('#no').onclick=()=>modal(false);
+  $('#ok').onclick=async()=>{const n=$('#nm').value.trim();B.folder=$('#nf').value.trim();if(!n){$('#nm').focus();return}
+    if(!B.id||n!==B.name)B.id=Date.now();B.name=n;
+    await tx('boards','readwrite',s=>s.put(JSON.parse(JSON.stringify(B))));modal(false);startUse(JSON.parse(JSON.stringify(B)),false)}};
+
+/* ---------- use mode ---------- */
+let A=null,inUse=false,wl=null,voice=null;
+const pickVoice=()=>{voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('he'))||null};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}
+async function lockWake(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+async function getDefaults(){return(await tx('meta','readonly',s=>s.get('defaults')))||{}}
+async function getColors(){return(await tx('meta','readonly',s=>s.get('colors')))||{}}
+async function saveColors(b){const d=await getColors();let ch=false;
+  b.slots.forEach(c=>{if(c&&c.label&&c.auto===false&&c.cc!==undefined&&(c.cc===''||c.cc===norm(c.label))){d[norm(c.label)]=c.color;ch=true}});
+  if(ch)await tx('meta','readwrite',s=>s.put(d,'colors'))}
+async function saveDefaults(b){const d=await getDefaults();let ch=false;
+  b.slots.forEach(c=>{if(c&&c.img&&c.label&&c.cf!==undefined&&(c.cf===''||c.cf===norm(c.label))){d[norm(c.label)]=c.img;ch=true}});
+  if(ch)await tx('meta','readwrite',s=>s.put(d,'defaults'))}
+async function savePhotos(b){let ch=false;
+  for(const c of b.slots){if(c&&c.pend&&c.img){const k=norm(c.label);c.pend=false;ch=true;
+    if(k){const blob=await(await fetch(c.img)).blob();await tx('lib','readwrite',s=>s.add({name:k+'.png',key:k,blob,t:Date.now()}))}}}
+  if(ch)await loadLib();return ch}
+async function startUse(b,temp){
+  if(await savePhotos(b)&&b.id&&!temp)await tx('boards','readwrite',s=>s.put(JSON.parse(JSON.stringify(b))));
+  A={b,temp};await saveDefaults(b);await saveColors(b);await tx('meta','readwrite',s=>s.put({b,temp},'active'));
+  inUse=true;render($('#ub'),b);show('use');modal(false);
+  history.pushState({u:1},'');lockWake();
+  if(fsDef())enterFs();
+}
+function leaveUse(){inUse=false;exitFs();try{wl&&wl.release()}catch(e){}}
+async function endUse(){leaveUse();await tx('meta','readwrite',s=>s.delete('active'));A=null;home()}
+window.addEventListener('popstate',()=>{if(inUse)history.pushState({u:1},'')});
+window.addEventListener('beforeunload',e=>{if(inUse){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(inUse&&!document.hidden)lockWake()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('#ub').onclick=e=>{const c=e.target.closest('.cell');if(!c)return;const s=A.b.slots[+c.dataset.i];if(!s)return;
+  c.classList.add('tap');setTimeout(()=>c.classList.remove('tap'),500);speak(s.label)};
+
+const fsDef=()=>{try{return localStorage.getItem('fsDefault')==='1'}catch(e){return false}};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsOK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function enterFs(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;try{const r=f&&f.call(d);r&&r.catch&&r.catch(()=>{})}catch(e){}}
+function exitFs(){const f=document.exitFullscreen||document.webkitExitFullscreen;try{if(fsEl()&&f){const r=f.call(document);r&&r.catch&&r.catch(()=>{})}}catch(e){}}
+$('#fsb').hidden=!fsOK;$('#fsb').onclick=()=>fsEl()?exitFs():enterFs();
+const locked=()=>{try{return localStorage.getItem('lockEdit')==='1'}catch(e){return false}};
+$('#fsOpt').onchange=e=>{try{localStorage.setItem('fsDefault',e.target.checked?'1':'0')}catch(_){}};
+$('#lockOpt').onchange=e=>{try{localStorage.setItem('lockEdit',e.target.checked?'1':'0')}catch(_){}};
+let hold=null,fired=false;
+const gear=$('#gear');
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+gear.onpointerdown=()=>{if(!locked())return;fired=false;hold=setTimeout(()=>{fired=true;gate()},1200)};
+gear.onpointerup=()=>{if(!locked()){modal(true);menu();return}clearTimeout(hold);if(!fired)toast('ליציאה לחץ לחיצה ארוכה')};
+gear.onpointercancel=gear.onpointerleave=()=>clearTimeout(hold);
+function gate(){
+  const u=rand(0,8),a=rand(1,9)*10+u,b=rand(1,9-u);
+  $('#mc').innerHTML=`<h2 dir="ltr" style="text-align:center;unicode-bidi:isolate">${a} + ${b} = ?</h2><input id="ga" dir="ltr" style="text-align:center" type="text" inputmode="numeric" autocomplete="off"><p id="gm" class="hint"></p><div class="row"><button class="btn main" id="gok">אישור</button><button class="btn" id="gno">ביטול</button></div>`;
+  modal(true);$('#ga').focus();
+  $('#gno').onclick=()=>modal(false);
+  const check=()=>{if(+$('#ga').value===a+b)menu();else{$('#gm').textContent='לא נכון, נסו שוב.';$('#ga').value='';setTimeout(gate,700)}};
+  $('#gok').onclick=check;$('#ga').onkeydown=e=>{if(e.key==='Enter')check()};
+}
+function menu(){
+  $('#mc').innerHTML=`<h2>אפשרויות</h2><div class="row"><button class="btn main" id="m2">עריכת הלוח</button><button class="btn warn" id="m3">${A.temp?'סיום ומחיקת הלוח':'סיום'}</button></div><div class="row" style="margin-top:22px"><button class="btn" id="m1" style="font-size:13px;padding:5px 10px;font-weight:400">חזרה לשימוש בלוח</button></div>`;
+  $('#m1').onclick=()=>modal(false);
+  $('#m2').onclick=()=>{leaveUse();B=JSON.parse(JSON.stringify(A.b));modal(false);openEditor()};
+  $('#m3').onclick=()=>{modal(false);endUse()};
+}
+
+/* ---------- init ---------- */
+(async()=>{
+  await loadLib();
+  const act=await tx('meta','readonly',s=>s.get('active'));
+  if(act&&act.b)startUse(act.b,act.temp);else home();
+})();
+</script>
+</body>
+</html>

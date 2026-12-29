@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>לוח סמלים – הכנה מהירה</title>
+<title>הכנת לוחות תקשורת מהירים</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1f2a37;background:#eef2f5;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
@@ -32,6 +32,15 @@ input,textarea{font:inherit;font-size:18px;padding:10px 12px;border:2px solid #b
 .fold summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}
 .fold summary b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px}.fold summary input{width:24px;height:24px;flex:none;padding:0}.fold summary .btn{padding:6px 10px;font-size:14px;flex:none}
 .btn:disabled{opacity:.4}
+.recent{background:#e8edf1;border:2px dashed #8fa0ad;border-radius:14px;padding:8px 12px;margin:8px 0}.recent .item{background:#fff;border-inline-start:5px solid #8fa0ad}
+.cell.ns span{font-size:calc(clamp(18px,min(26cqmin,22cqw),120px) * var(--fs,1))}
+.cell img.fl{transform:scaleX(-1)}
+.cell.dn{opacity:.4}
+.cb{border:3px solid #55616c;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#2a7d3c;font-size:6vmin;font-weight:700;justify-self:center;align-self:center;cursor:pointer}
+.cb.v{width:70%;aspect-ratio:1}.cb.h{height:70%;aspect-ratio:1}
+#edit .cb{pointer-events:none;opacity:.6}
+.chk2{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px;margin:10px 0}.chk2 input{width:24px;height:24px;flex:none;margin-top:2px;padding:0}
+.szl{display:flex;align-items:center;gap:6px;font-size:14px;margin:0;flex:1 1 140px;font-weight:600}
 input[type=range]{padding:0;border:0;background:none;width:auto;flex:1;min-width:140px}
 #fsb{position:absolute;left:6px;top:calc(max(6px,env(safe-area-inset-top)) + 44px);width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:18px;opacity:.5;z-index:5;padding:0}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.hdr h2{margin:0;font-size:17px}
@@ -63,8 +72,8 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px sol
 #bgs{display:flex;gap:6px;align-items:center;margin-inline:6px}#bgs i{width:26px;height:26px}
 .board{flex:1;min-height:0;display:grid;gap:2vmin;padding:2vmin;padding-bottom:max(2vmin,env(safe-area-inset-bottom))}
 .cell{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqmin;padding:4cqmin;border-radius:6cqmin;border:3px solid rgba(0,0,0,.25);overflow:hidden;min-width:0;min-height:0}
-.cell img{flex:0 1 auto;width:100%;height:auto;min-height:0;object-fit:contain;pointer-events:none}
-.cell span{font-size:clamp(14px,15cqmin,72px);font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.cell img{flex:0 1 auto;width:calc(100% * var(--is,1));height:auto;min-height:0;object-fit:contain;pointer-events:none}
+.cell span{font-size:calc(clamp(14px,15cqmin,72px) * var(--fs,1));font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 .cell.empty{background:transparent;border:3px dashed rgba(0,0,0,.3)}
 #edit .cell{touch-action:none;cursor:grab}
 #edit .cell.empty::after{content:"+";font-size:30cqmin;color:rgba(0,0,0,.35)}
@@ -86,10 +95,12 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px sol
 <body>
 
 <div class="screen on" id="home"><div class="pad">
-  <h1>לוח סמלים</h1><p class="hint" style="margin-top:-10px">הכנה מהירה של לוחות סמלים</p>
+  <h1>הכנת לוחות תקשורת מהירים</h1>
   <button class="btn main" id="newB">לוח חדש</button>
   <h2>לוחות שמורים</h2><div id="saved"></div>
   <div class="row"><button class="btn" id="xAll">בחירת הכל</button><button class="btn" id="xOut">ייצוא הנבחרים</button><label class="btn">ייבוא לוחות<input type="file" id="xIn" accept=".json,application/json" hidden></label></div><p id="xMsg" class="hint"></p>
+  <h2>לוחות אחרונים</h2>
+  <div class="recent"><p class="hint" style="margin-top:0">כאן נשמרים עד 10 הלוחות האחרונים שהיו בשימוש. כדי לשמור לוח לשימוש קבוע, צריך להעביר אותו לתיקייה אחרת לשמירה (הכפתור "שמירה קבועה").</p><div id="rcList"></div></div>
   <h2>הגדרות</h2>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px"><input type="checkbox" id="lockOpt" style="width:24px;height:24px;flex:none;margin-top:2px;padding:0"><span>נעילת כפתור העריכה בזמן שימוש בלוח (לחיצה ארוכה ופתרון תרגיל חיבור). כשזה כבוי, לחיצה אחת על הכפתור פותחת את תפריט המורה. ההגדרה נשמרת במכשיר הזה.</span></label>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px;margin-top:12px"><input type="checkbox" id="fsOpt" style="width:24px;height:24px;flex:none;margin-top:2px;padding:0"><span>פתיחת הלוח במסך מלא כברירת מחדל. בכל מקרה יש בלוח כפתור קטן ⛶ למעבר למסך מלא.</span></label>
@@ -102,6 +113,7 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px sol
   </div>
   <p class="hint">סמלים משותפים נטענים לבד מהאתר. אפשר להוסיף כאן גם סמלים אישיים מהמכשיר (שם הקובץ הוא המילה: כלב.png, כלב 2.png).</p>
   <p class="hint" style="margin-top:28px;border-top:1px solid #cfd8e0;padding-top:12px">הסמלים המוצעים מגיעים מ-<a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>. הסמלים הפיקטוגרפיים הם רכוש ממשלת אראגון (Gobierno de Aragón), נוצרו על ידי Sergio Palao עבור ARASAAC, ומופצים ברישיון Creative Commons BY-NC-SA. אין להשתמש בהם לצורכי מסחר. תמונות מחיפוש האינטרנט הן מ-Wikimedia Commons, ולכל תמונה רישיון משלה.</p>
+  <p class="hint" style="text-align:center;font-size:12px;margin:14px 0 0">ממ"ד דקלים, ירושלים</p>
 </div></div>
 
 <div class="screen" id="create"><div class="pad">
@@ -110,6 +122,7 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px sol
   <textarea id="words" rows="7"></textarea>
   <label>אופן ההצגה</label>
   <div class="seg" id="lay"><button data-v="v" class="on">לאורך</button><button data-v="h">לרוחב</button><button data-v="g">משבצות</button></div>
+  <label class="chk2"><input type="checkbox" id="noSymOpt"><span>ללא סמלים - מילים בלבד</span></label>
   <div id="gridSz" class="row" hidden><label>שורות <input type="number" id="gr" min="1" max="8" value="2"></label><label>עמודות <input type="number" id="gc" min="1" max="8" value="3"></label></div>
   <div class="row"><button class="btn main" id="mk">צור</button><button class="btn" id="cBack">חזרה</button></div>
 </div></div>
@@ -122,13 +135,14 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px sol
     <button class="btn" id="addC">+ תא</button>
     <button class="btn" id="eStr">מבנה</button>
     <button class="btn" id="eWords">מילים</button>
+    <button class="btn" id="eOpt">אפשרויות</button>
     <button class="btn" id="eSel">בחירת תאים</button>
-    <button class="btn" id="eSave">שמירה בשם</button>
-    <button class="btn main" id="eOnce">שימוש חד-פעמי</button>
+    <button class="btn main" id="eUse">▶ שימוש בלוח</button>
   </div>
   <div class="board" id="eb"></div>
+  <div class="selbar" id="sizebar" hidden><b id="szwho"></b><label class="szl">סמל <input type="range" id="szis" min="30" max="100"></label><label class="szl">מילה <input type="range" id="szfs" min="60" max="250"></label><button class="btn sm" id="szrst">איפוס</button><button class="btn main sm" id="szok">סיום</button></div>
   <div class="selbar" id="gapbar" hidden><b>מרווח בין תאים</b><input type="range" id="gapr" min="0" max="76" step="1"><button class="btn main sm" id="gapok">סיום</button></div>
-  <div class="selbar" id="selbar" hidden><b id="selcnt"></b><button class="btn" id="sall2">בחירת הכל</button><span class="sw" id="selsw"></span><button class="btn warn" id="sdelsel">🗑 מחיקה</button></div>
+  <div class="selbar" id="selbar" hidden><b id="selcnt"></b><button class="btn" id="sall2">בחירת הכל</button><span class="sw" id="selsw"></span><button class="btn" id="selsz">↔ גודל</button><button class="btn" id="selflip">⇋ היפוך</button><button class="btn warn" id="sdelsel">🗑 מחיקה</button></div>
 </div>
 
 <div class="screen" id="use"><div class="board" id="ub"></div><button id="gear" aria-label="עריכה">✎</button><button id="fsb" aria-label="מסך מלא">⛶</button><div id="toast" hidden></div></div>
@@ -137,7 +151,9 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px sol
 <div id="busy" hidden>יוצר את הלוח…</div>
 
 <script>
-const DBN='visual-schedule-open',NS='open_';
+const _seg=decodeURIComponent(location.pathname.split('/')[1]||'').toLowerCase();
+const LEG=!/\.github\.io$/.test(location.hostname)||_seg==='dkalim_symbols';
+const DBN=LEG?'visual-schedule':'visual-schedule-open',NS=LEG?'':'open_';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -214,7 +230,7 @@ function folderModal(title,cur,fn,req){
   $('#ok').onclick=()=>{const v=$('#fn').value.trim();if(req&&!v)return;modal(false);fn(v)}}
 async function home(){
   show('home');$('#lockOpt').checked=locked();$('#fsOpt').checked=fsDef();$('#xMsg').textContent='';await loadLib();
-  const bs=(await tx('boards','readonly',s=>s.getAll()))||[];BS=bs;
+  const all=(await tx('boards','readonly',s=>s.getAll()))||[];BS=all;const bs=all.filter(b=>!b.rc),rcs=all.filter(b=>b.rc).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,10);
   const box=$('#saved');box.innerHTML=bs.length?'':'<p class="hint">אין עדיין לוחות שמורים.</p>';
   bs.sort((a,b)=>b.id-a.id);
   const item=b=>{const d=document.createElement('div');d.className='item';
@@ -234,6 +250,20 @@ async function home(){
       folderModal('שינוי שם התיקייה',f,async n=>{if(!n)return;for(const b of mine){b.folder=n;await tx('boards','readwrite',s=>s.put(b))}openF.add(n);home()},true)};
     box.appendChild(det)});
   bs.filter(b=>!b.folder).forEach(b=>box.appendChild(item(b)));
+  const rl=$('#rcList');rl.innerHTML=rcs.length?'':'<p class="hint">אין עדיין לוחות אחרונים.</p>';
+  let rcBox=rl;
+  if(rcs.length>1){const dt=document.createElement('details');dt.innerHTML=`<summary class="btn" style="display:block;margin-top:8px;list-style:none">הצגת עוד ${rcs.length-1} לוחות אחרונים</summary><div class="more"></div>`;
+    dt.ontoggle=()=>{dt.querySelector('summary').textContent=dt.open?'הסתרת הלוחות הנוספים':`הצגת עוד ${rcs.length-1} לוחות אחרונים`};
+    rl.dataset.more='1';rcBox=dt.querySelector('.more');rl.__dt=dt}
+  rcs.forEach((b,ri)=>{const d=document.createElement('div');d.className='item';
+    const words=b.slots.filter(Boolean).slice(0,4).map(c=>c.label).join(', ');
+    d.innerHTML=`<div style="flex:1;min-width:0"><b style="display:block;overflow-wrap:anywhere;font-size:17px">${esc(words||'לוח')}</b><span class="hint">${esc(new Date(b.t||b.id).toLocaleDateString('he-IL'))}</span></div><div class="acts"><button class="btn main u">שימוש</button><button class="btn e">עריכה</button><button class="btn sv">שמירה קבועה</button><button class="btn warn x">מחיקה</button></div>`;
+    d.querySelector('.u').onclick=()=>startUse(JSON.parse(JSON.stringify(b)),true);
+    d.querySelector('.e').onclick=()=>{B=JSON.parse(JSON.stringify(b));openEditor()};
+    d.querySelector('.sv').onclick=()=>saveBoardDlg(b,()=>home());
+    twoStep(d.querySelector('.x'),'rc'+b.id,'לאשר מחיקה',async()=>{await tx('boards','readwrite',s=>s.delete(b.id));home()});
+    (ri===0?rl:rcBox).appendChild(d)});
+  if(rl.__dt)rl.appendChild(rl.__dt);
   const names=new Set(lib.map(x=>x.key));
   $('#libInfo').textContent=lib.length?`${lib.length} תמונות, ${names.size} מילים.`:'עדיין לא נטענו סמלים. בלי תמונות מהתיקייה, הסמלים יוצעו מ-ARASAAC (דורש אינטרנט).';
 }
@@ -269,8 +299,9 @@ document.querySelectorAll('#lay button').forEach(b=>b.onclick=()=>{L=b.dataset.v
 const wordList=()=>$('#words').value.split(/[\n,،]+/).map(s=>s.trim()).filter(Boolean);
 $('#words').oninput=()=>{if(szTouched)return;const n=wordList().length||1,c=Math.min(4,Math.ceil(Math.sqrt(n)));$('#gc').value=c;$('#gr').value=Math.ceil(n/c)};
 $('#gr').oninput=$('#gc').oninput=()=>szTouched=true;
-async function makeCell(w,dfl){let img=null;const loc=localFor(w);
-  if(dfl[norm(w)])img=dfl[norm(w)];
+async function makeCell(w,dfl,ns){let img=null;const loc=localFor(w);
+  if(ns)img=null;
+  else if(dfl[norm(w)])img=dfl[norm(w)];
   else if(loc.length)img=await localData(await getBlob(loc[0]));
   else{const ids=await arasaac(w);if(ids.length)img=await toData(aUrl(ids[0]))}
   const cl=(await getColors())[norm(w)];
@@ -278,9 +309,9 @@ async function makeCell(w,dfl){let img=null;const loc=localFor(w);
 $('#mk').onclick=async()=>{
   const words=wordList();if(!words.length){$('#words').focus();return}
   $('#busy').hidden=false;const dfl=await getDefaults();
-  const cells=await Promise.all(words.map(w=>makeCell(w,dfl)));
+  const cells=await Promise.all(words.map(w=>makeCell(w,dfl,$('#noSymOpt').checked)));
   $('#busy').hidden=true;
-  B={layout:L,bg:'#FFFFFF',name:'',slots:cells};
+  B={layout:L,bg:'#FFFFFF',name:'',slots:cells,noSym:$('#noSymOpt').checked};
   if(L==='g'){const c=Math.max(1,Math.min(8,+$('#gc').value||3));let r=Math.max(1,Math.min(8,+$('#gr').value||2));r=Math.max(r,Math.ceil(cells.length/c));B.cols=c;B.rows=r;while(B.slots.length<r*c)B.slots.push(null)}
   else fit();
   openEditor();
@@ -295,16 +326,21 @@ function layoutOf(b){const C=b.cols,R=b.rows,cov=new Array(b.slots.length).fill(
   return{cov,eff}}
 let selMode=false;const SEL=new Set();
 function render(el,b,hl){
-  const edit=el.id==='eb',{cov,eff}=layoutOf(b);
-  el.style.background=b.bg;el.style.gap=`calc(2vmin + ${gxOf(b)}px)`;el.style.gridTemplateColumns=`repeat(${b.cols},minmax(0,1fr))`;el.style.gridTemplateRows=`repeat(${b.rows},minmax(0,1fr))`;el.innerHTML='';
+  const edit=el.id==='eb',{cov,eff}=layoutOf(b),ck=!!b.check&&(b.cols===1||b.rows===1),vert=b.cols===1;
+  el.style.background=b.bg;el.style.gap=`calc(2vmin + ${gxOf(b)}px)`;
+  el.style.gridTemplateColumns=ck&&vert?'clamp(44px,12vmin,90px) minmax(0,1fr)':`repeat(${b.cols},minmax(0,1fr))`;
+  el.style.gridTemplateRows=ck&&!vert?'minmax(0,1fr) clamp(44px,12vmin,90px)':`repeat(${b.rows},minmax(0,1fr))`;el.innerHTML='';
   b.slots.forEach((c,i)=>{if(cov[i]||(!c&&!edit))return;
     const r=Math.floor(i/b.cols),q=i%b.cols,sp=eff[i]||[1,1];
-    const d=document.createElement('div');d.className='cell'+(c?'':' empty')+(hl&&hl.has(i)?' hl':'')+(edit&&selMode&&SEL.has(i)?' selc':'');
-    d.dataset.i=i;d.style.gridArea=`${r+1} / ${q+1} / span ${sp[0]} / span ${sp[1]}`;
-    if(c){d.style.background=c.color;if(c.img){const im=new Image();im.src=c.img;im.draggable=false;d.appendChild(im)}
+    const d=document.createElement('div');d.className='cell'+(c?'':' empty')+(hl&&hl.has(i)?' hl':'')+(edit&&selMode&&SEL.has(i)?' selc':'')+(b.noSym?' ns':'')+(c&&c.done&&!edit?' dn':'');
+    d.dataset.i=i;d.style.gridArea=ck?(vert?`${r+1} / 2 / span 1 / span 1`:`1 / ${q+1} / span 1 / span 1`):`${r+1} / ${q+1} / span ${sp[0]} / span ${sp[1]}`;
+    if(c){d.style.background=c.color;const is=c.is??b.is,fs=c.fs??b.fs;if(is!=null)d.style.setProperty('--is',is);if(fs!=null)d.style.setProperty('--fs',fs);
+      if(c.img&&!b.noSym){const im=new Image();im.src=c.img;im.draggable=false;if(c.flip)im.className='fl';d.appendChild(im)}
       const t=document.createElement('span');t.textContent=c.label;d.appendChild(t);
-      if(edit&&!selMode)['tl','tr','bl','br'].forEach(k=>{const h=document.createElement('i');h.className='rz '+k;h.dataset.k=k;d.appendChild(h)})}
-    el.appendChild(d)})}
+      if(edit&&!selMode&&!ck)['tl','tr','bl','br'].forEach(k=>{const h=document.createElement('i');h.className='rz '+k;h.dataset.k=k;d.appendChild(h)})}
+    el.appendChild(d);
+    if(ck&&c){const x=document.createElement('div');x.className='cb '+(vert?'v':'h');x.dataset.i=i;x.textContent=c.done&&!edit?'✓':'';x.style.gridArea=vert?`${r+1} / 1 / span 1 / span 1`:`2 / ${q+1} / span 1 / span 1`;el.appendChild(x)}
+  })}
 
 /* ---------- editor ---------- */
 let H=[];
@@ -312,7 +348,7 @@ const updUndo=()=>{const u=$('#undo');if(u)u.disabled=!H.length};
 const snap=()=>{H.push(JSON.stringify(B));if(H.length>20)H.shift();updUndo()};
 function undo(){if(!H.length)return;SEL.clear();B=JSON.parse(H.pop());draw();bgDots();updUndo()}
 $('#undo').onclick=undo;
-function openEditor(){H=[];$('#gapbar').hidden=true;selMode=false;SEL.clear();$('#eSel').textContent='בחירת תאים';$('#selbar').hidden=true;show('edit');draw();bgDots()}
+function openEditor(){H=[];$('#gapbar').hidden=true;$('#sizebar').hidden=true;sizeOpen=false;selMode=false;SEL.clear();$('#eSel').textContent='בחירת תאים';$('#selbar').hidden=true;show('edit');draw();bgDots()}
 let HL=null;
 const draw=()=>{render($('#eb'),B,HL);updUndo();updSel()};
 function bgDots(){const s=$('#bgs');s.innerHTML='';BGS.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.className=B.bg===c?'on':'';i.onclick=()=>{snap();B.bg=c;draw();bgDots()};s.appendChild(i)})}
@@ -336,6 +372,104 @@ function endRz(){const r=rz,n=r.n,o=r.o;rz=null;
       if(a+(y.rs||1)-1<n.r0||a>n.r1||b+(y.cs||1)-1<n.c0||b>n.c1)return;
       if(n.r0>a)y.rs=n.r0-a;else if(n.c0>b)y.cs=n.c0-b})}
   draw()}
+let sizeOpen=false;
+const scopeSel=()=>selMode&&SEL.size>0;
+function setScale(k,v){$('#szwho').textContent=scopeSel()?`התאים שנבחרו (${SEL.size})`:'כל התאים';
+  if(scopeSel())SEL.forEach(i=>{const c=B.slots[i];if(c)c[k]=v});else{B[k]=v;B.slots.forEach(c=>{if(c)delete c[k]})}draw()}
+function openSize(){modal(false);snap();sizeOpen=true;$('#gapbar').hidden=true;$('#selbar').hidden=true;$('#sizebar').hidden=false;
+  const c0=scopeSel()?B.slots[[...SEL][0]]:null;
+  $('#szwho').textContent=scopeSel()?`התאים שנבחרו (${SEL.size})`:'כל התאים';
+  $('#szis').value=Math.round(100*((c0&&c0.is)??B.is??1));$('#szfs').value=Math.round(100*((c0&&c0.fs)??B.fs??1))}
+$('#szis').oninput=e=>setScale('is',+e.target.value/100);
+$('#szfs').oninput=e=>setScale('fs',+e.target.value/100);
+$('#szrst').onclick=()=>{if(scopeSel())SEL.forEach(i=>{const c=B.slots[i];if(c){delete c.is;delete c.fs}});else{delete B.is;delete B.fs;B.slots.forEach(c=>{if(c){delete c.is;delete c.fs}})}
+  $('#szis').value=100;$('#szfs').value=100;draw()};
+$('#szok').onclick=()=>{sizeOpen=false;$('#sizebar').hidden=true;$('#selbar').hidden=!selMode;if(H.length&&H[H.length-1]===JSON.stringify(B))H.pop();updUndo()};
+$('#selsz').onclick=openSize;
+$('#selflip').onclick=()=>{if(!SEL.size)return;snap();SEL.forEach(i=>{const c=B.slots[i];if(c&&c.img)c.flip=!c.flip});draw()};
+function options(){
+  $('#mc').innerHTML=`<h2>אפשרויות הלוח</h2>
+  <label class="chk2"><input type="checkbox" id="oNs" ${B.noSym?'checked':''}><span>ללא סמלים - מילים בלבד</span></label>
+  <div class="row"><button class="btn" id="oSize">↔ גודל הסמל והמילה</button><button class="btn" id="oPdf">⬇ הורדת PDF</button></div>
+  <div class="row"><button class="btn main" id="oDone">סיום</button></div>`;
+  modal(true);
+  $('#oDone').onclick=()=>modal(false);
+  $('#oSize').onclick=openSize;
+  $('#oPdf').onclick=openPdf;
+  $('#oNs').onchange=async e=>{snap();B.noSym=e.target.checked;
+    if(!B.noSym&&B.slots.some(c=>c&&!c.img)){modal(false);$('#busy').hidden=false;const dfl=await getDefaults();
+      for(const c of B.slots){if(c&&!c.img&&c.label){const m=await makeCell(c.label,dfl,false);c.img=m.img}}$('#busy').hidden=true}
+    draw()};
+}
+$('#eOpt').onclick=options;
+function openPdf(){
+  $('#mc').innerHTML=`<h2>הורדת PDF (A4)</h2>
+  <label class="chk2"><input type="radio" name="po" value="auto" checked><span>כיוון אוטומטי לפי מבנה הלוח</span></label>
+  <label class="chk2"><input type="radio" name="po" value="port"><span>לאורך</span></label>
+  <label class="chk2"><input type="radio" name="po" value="land"><span>לרוחב</span></label>
+  <div class="row"><button class="btn main" id="pgo">יצירת PDF</button><button class="btn" id="pno">ביטול</button></div><p id="pmsg" class="hint"></p>`;
+  modal(true);$('#pno').onclick=()=>modal(false);
+  $('#pgo').onclick=async()=>{$('#pmsg').textContent='יוצר…';try{await genPdf(document.querySelector('input[name=po]:checked').value);modal(false)}catch(err){$('#pmsg').textContent='היצירה נכשלה: '+err.message}};
+}
+const rr=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+function wrapLines(ctx,text,maxW){const lines=[];let cur='';
+  for(const w of String(text).split(' ')){const t=cur?cur+' '+w:w;
+    if(ctx.measureText(t).width<=maxW){cur=t;continue}
+    if(cur){lines.push(cur);cur=''}
+    if(ctx.measureText(w).width<=maxW){cur=w;continue}
+    let part='';for(const ch of w){if(part&&ctx.measureText(part+ch).width>maxW){lines.push(part);part=ch}else part+=ch}cur=part}
+  if(cur)lines.push(cur);return lines}
+function trackPos(total,gap,fixed){const nf=fixed.filter(f=>f==null).length,used=fixed.reduce((a,f)=>a+(f||0),0)+gap*(fixed.length-1),fr=(total-used)/Math.max(1,nf),out=[];let p=0;
+  fixed.forEach(f=>{const sz=f==null?fr:f;out.push([p,sz]);p+=sz+gap});return out}
+function paintBoard(ctx,b,W,H,imgs){
+  const ck=!!b.check&&(b.cols===1||b.rows===1),vert=b.cols===1,R=b.rows,C=b.cols;
+  const m=Math.round(Math.min(W,H)*.04),ax=m,ay=m,aw=W-2*m,ah=H-2*m,mnA=Math.min(aw,ah);
+  ctx.fillStyle=b.bg;rr(ctx,ax,ay,aw,ah,mnA*.02);ctx.fill();
+  const pad=.02*mnA,gap=pad+(gxOf(b)/Math.min(innerWidth,innerHeight))*mnA,bw=.12*mnA;
+  const cx=trackPos(aw-2*pad,gap,ck&&vert?[bw,null]:Array(C).fill(null)),cy=trackPos(ah-2*pad,gap,ck&&!vert?[null,bw]:Array(R).fill(null));
+  const rect=(r0,q0,r1,q1)=>{const xs=cx[q0][0],xe=cx[q1][0]+cx[q1][1];return{x:ax+aw-pad-xe,w:xe-xs,y:ay+pad+cy[r0][0],h:cy[r1][0]+cy[r1][1]-cy[r0][0]}};
+  const {cov,eff}=layoutOf(b);
+  b.slots.forEach((c,i)=>{if(!c||cov[i])return;const r=Math.floor(i/C),q=i%C,sp=eff[i]||[1,1];
+    const rc=ck?(vert?rect(r,1,r,1):rect(0,q,0,q)):rect(r,q,r+sp[0]-1,q+sp[1]-1);
+    const {x,y,w,h}=rc,mn=Math.min(w,h);
+    ctx.fillStyle=c.color;rr(ctx,x,y,w,h,mn*.06);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=Math.max(3,mn*.01);ctx.stroke();
+    const p=mn*.04,iw=w-2*p,ih=h-2*p,isK=c.is??b.is??1,fsK=c.fs??b.fs??1;
+    const base=b.noSym?Math.min(mn*.26,w*.22):mn*.15,size=Math.max(24,base)*fsK;
+    ctx.font=`700 ${size}px Arial, "Segoe UI", sans-serif`;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='top';
+    const lines=wrapLines(ctx,c.label,iw),lh=size*1.1,th=lines.length*lh,img=!b.noSym&&c.img?imgs[c.img]:null,g=img?mn*.02:0;
+    let dw=0,dh=0;if(img){const av=Math.max(1,ih-th-g),sc=Math.min(iw*isK/img.width,av/img.height);dw=img.width*sc;dh=img.height*sc}
+    let yy=y+p+(ih-(dh+g+th))/2;
+    if(img){ctx.save();ctx.translate(x+w/2,yy+dh/2);if(c.flip)ctx.scale(-1,1);ctx.drawImage(img,-dw/2,-dh/2,dw,dh);ctx.restore();yy+=dh+g}
+    ctx.fillStyle='#1f2a37';lines.forEach((l,k)=>ctx.fillText(l,x+w/2,yy+k*lh));
+    if(ck){const bx=vert?rect(r,0,r,0):rect(1,q,1,q),sd=Math.min(bx.w,bx.h)*.7;
+      ctx.fillStyle='#fff';ctx.strokeStyle='#55616c';ctx.lineWidth=Math.max(4,sd*.06);rr(ctx,bx.x+(bx.w-sd)/2,bx.y+(bx.h-sd)/2,sd,sd,sd*.15);ctx.fill();ctx.stroke()}
+  })}
+function makePdf(jpeg,pxW,pxH,ptW,ptH){
+  const bin=atob(jpeg.split(',')[1]),img=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=u=>{parts.push(u);len+=u.length},str=t=>put(enc.encode(t));
+  str('%PDF-1.4\n');
+  off[1]=len;str('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  off[2]=len;str('2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+  off[3]=len;str(`3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${ptW} ${ptH}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\nendobj\n`);
+  off[4]=len;str(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${pxW}/Height ${pxH}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);put(img);str('\nendstream\nendobj\n');
+  const cs=`q ${ptW} 0 0 ${ptH} 0 0 cm /Im0 Do Q`;
+  off[5]=len;str(`5 0 obj\n<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`);
+  const xr=len;str('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join(''));
+  str(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function genPdf(orient){
+  const b=JSON.parse(JSON.stringify(B));
+  const land=orient==='land'||(orient==='auto'&&b.cols>b.rows),W=land?2339:1654,H=land?1654:2339;
+  const imgs={};if(!b.noSym)for(const c of b.slots){if(c&&c.img&&!imgs[c.img])imgs[c.img]=await loadImg(c.img)}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);paintBoard(ctx,b,W,H,imgs);
+  const blob=makePdf(cv.toDataURL('image/jpeg',.92),W,H,land?841.89:595.28,land?595.28:841.89),name=(b.name||'לוח')+'.pdf';
+  const file=new File([blob],name,{type:'application/pdf'});
+  const mobile=/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 function openGap(){modal(false);if(selMode)setSel(false);snap();$('#gapr').value=Math.round(gxOf(B));$('#gapbar').hidden=false}
 $('#gapr').oninput=e=>{B.gx=+e.target.value;delete B.gap;draw()};
 $('#gapok').onclick=()=>{$('#gapbar').hidden=true;if(H.length&&H[H.length-1]===JSON.stringify(B))H.pop();updUndo()};
@@ -374,14 +508,14 @@ function openSheet(i,nosnap){
   if(!nosnap)snap();
   let c=B.slots[i];if(!c){c={label:'',key:'',color:'#FFFFFF',auto:true,img:null};B.slots[i]=c}
   $('#mc').innerHTML=`<div class="row" style="margin-top:0"><button class="btn main" id="sok" style="flex:1;font-size:17px;padding:12px">✓ סיום עריכה</button><button class="btn warn sm" id="sdel">🗑 מחיקת תא</button></div>
-  <div class="row"><label class="btn sm">📷 צילום<input type="file" accept="image/*" capture="environment" id="scam" hidden></label><label class="btn sm">🖼 גלריה<input type="file" accept="image/*" id="sgal" hidden></label><button class="btn sm" id="sedit">✂ עריכת תמונה</button><button class="btn sm" id="sno">ללא סמל</button></div>
+  <div class="row"><label class="btn sm">📷 צילום<input type="file" accept="image/*" capture="environment" id="scam" hidden></label><label class="btn sm">🖼 גלריה<input type="file" accept="image/*" id="sgal" hidden></label><button class="btn sm" id="sedit">✂ עריכת תמונה</button><button class="btn sm" id="sflip">⇋ היפוך סמל</button><button class="btn sm" id="sno">ללא סמל</button></div>
   <label for="sn">שם התא</label><input id="sn" value="${esc(c.label)}"><label>צבע</label><div id="sc" class="sw"></div>
   <label for="sq">חיפוש סמל (שם התא לא ישתנה)</label><div class="row"><input id="sq" value="${esc(c.label)}"><button class="btn" id="sgo">חיפוש</button></div><div id="sr" class="res"></div>
   <div class="row"><button class="btn" id="sall">כל הסמלים השמורים</button><button class="btn" id="sweb">🌐 חיפוש באינטרנט</button></div>`;
   modal(true);$('#mc').scrollTop=0;
   const sn=$('#sn'),sq=$('#sq');
   const dots=()=>{const s=$('#sc');s.innerHTML='';PAL.forEach(p=>{const d=document.createElement('i');d.style.background=p;d.className=c.color===p?'on':'';d.onclick=()=>{c.color=p;c.auto=false;c.cc=norm(c.label);draw();dots()};s.appendChild(d)})};dots();
-  const thumb=(src,fn)=>{const t=new Image();t.src=src;t.className='th';t.onclick=async()=>{document.querySelectorAll('#sr .th').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');await fn();c.cf=norm(c.label);draw();try{$('#mc').scrollTo({top:0,behavior:'smooth'})}catch(_){$('#mc').scrollTop=0}};return t};
+  const thumb=(src,fn)=>{const t=new Image();t.src=src;t.className='th';t.onclick=async()=>{document.querySelectorAll('#sr .th').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');await fn();c.flip=false;c.cf=norm(c.label);draw();try{$('#mc').scrollTo({top:0,behavior:'smooth'})}catch(_){$('#mc').scrollTop=0}};return t};
   async function run(){const r=$('#sr'),q=norm(sq.value);if(!r)return;r.innerHTML='';
     (PICK.get(c)||[]).forEach(d=>{const t=thumb(d,async()=>{c.img=d;c.pend=true});if(d===c.img)t.classList.add('sel');r.appendChild(t)});
     if(!q)return;
@@ -404,11 +538,12 @@ function openSheet(i,nosnap){
   $('#sok').onclick=()=>{if(!c.label&&!c.img&&B.slots[i]===c)gone();close()};
   const back=()=>openSheet(i,true);
   async function addPic(src){const out=await cropEdit(src);
-    if(out){c.img=out;c.cf=norm(c.label);c.pend=true;addPick(c,out);draw()}
+    if(out){c.img=out;c.flip=false;c.cf=norm(c.label);c.pend=true;addPick(c,out);draw()}
     back()}
   $('#scam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addPic(URL.createObjectURL(f))};
   $('#sgal').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addPic(URL.createObjectURL(f))};
   $('#sedit').onclick=()=>{if(c.img)addPic(c.img)};
+  $('#sflip').onclick=()=>{if(c.img){c.flip=!c.flip;draw()}};
   $('#sall').onclick=()=>browseAll(c,back);
   $('#sweb').onclick=()=>webSearch(c,back,addPic);
   run();
@@ -419,7 +554,7 @@ function browseAll(c,back){
     sortLib(lib.filter(x=>!q||x.key.includes(q))).slice(0,200).forEach(x=>{const w=document.createElement('div');w.className='bw';
       const im=new Image();im.loading='lazy';im.src=x.url||URL.createObjectURL(x.blob);im.className='th';
       const t=document.createElement('div');t.className='hint';t.textContent=x.key||'(ללא שם)';w.append(im,t);
-      w.onclick=async()=>{const d=await localData(await getBlob(x));c.img=d;c.cf=norm(c.label);c.pend=false;addPick(c,d);draw();back()};r.appendChild(w)})};
+      w.onclick=async()=>{const d=await localData(await getBlob(x));c.img=d;c.flip=false;c.cf=norm(c.label);c.pend=false;addPick(c,d);draw();back()};r.appendChild(w)})};
   clearable($('#bq'),fill);$('#bq').oninput=fill;
   fill();$('#bback').onclick=back}
 function webSearch(c,back,pick){
@@ -477,9 +612,13 @@ function structure(){
   const R=B.rows,C=B.cols;
   $('#mc').innerHTML=`<h2>מבנה הלוח</h2><p class="hint">${R} שורות × ${C} עמודות. לחיצה על ✕ מוחקת את השורה או העמודה.</p>
   <div class="row"><button class="btn" id="addR">+ שורה</button><button class="btn" id="addCo">+ עמודה</button></div>
+  <label class="chk2" style="margin-top:0"><input type="checkbox" id="stCk"><span>מערכת עם סימון סיום (צ'קליסט)</span></label><p class="hint" id="stCkH" style="margin-top:-6px"></p>
   <div class="row"><button class="btn" id="gapB">↔ התאמת מרווח בין התאים</button></div><div id="smap"></div><div id="sconf"></div><div class="row"><button class="btn main" id="sdone">סיום</button></div>`;
   modal(true);
   $('#gapB').onclick=openGap;
+  const elig=B.cols===1||B.rows===1;
+  $('#stCk').checked=!!B.check&&elig;$('#stCk').disabled=!elig;$('#stCkH').textContent=elig?'ריבוע ליד כל תא. סימון v הופך את התא לבהיר, ולחיצה עליו אומרת "סיימנו" והשם של התא.':'זמין רק כשיש בלוח שורה אחת או עמודה אחת.';
+  $('#stCk').onchange=e=>{snap();B.check=e.target.checked;if(B.check)B.slots.forEach(c=>{if(c){delete c.rs;delete c.cs}});draw();structure()};
   $('#addR').disabled=R>=MAXD;$('#addCo').disabled=C>=MAXD;
   $('#addR').onclick=()=>{snap();B.slots.push(...Array(C).fill(null));B.rows++;B.layout='g';draw();structure()};
   $('#addCo').onclick=()=>{snap();const n=[];for(let r=0;r<R;r++){n.push(...B.slots.slice(r*C,(r+1)*C),null)}B.slots=n;B.cols++;B.layout='g';draw();structure()};
@@ -519,14 +658,17 @@ function editWords(){
     $('#busy').hidden=true;draw()}}
 $('#eWords').onclick=editWords;
 $('#eBack').onclick=home;
-$('#eOnce').onclick=()=>startUse(JSON.parse(JSON.stringify(B)),true);
-$('#eSave').onclick=()=>{
-  $('#mc').innerHTML=`<h2>שמירת הלוח</h2><label for="nm">שם הלוח</label><input id="nm" value="${esc(B.name||'')}"><label for="nf">תיקייה (לא חובה)</label><input id="nf" value="${esc(B.folder||'')}"><div class="row" id="nch"></div><div class="row"><button class="btn main" id="ok">שמירה ושימוש</button><button class="btn" id="no">ביטול</button></div>`;
+function saveBoardDlg(b,done){
+  const dn=b.name||b.slots.filter(Boolean).slice(0,3).map(c=>c.label).join(' ');
+  $('#mc').innerHTML=`<h2>שמירת הלוח</h2><label for="nm">שם הלוח</label><input id="nm" value="${esc(dn)}"><label for="nf">תיקייה (לא חובה)</label><input id="nf" value="${esc(b.folder||'')}"><div class="row" id="nch"></div><div class="row"><button class="btn main" id="ok">שמירה</button><button class="btn" id="no">ביטול</button></div>`;
   modal(true);chips($('#nch'),$('#nf'));
   $('#no').onclick=()=>modal(false);
-  $('#ok').onclick=async()=>{const n=$('#nm').value.trim();B.folder=$('#nf').value.trim();if(!n){$('#nm').focus();return}
-    if(!B.id||n!==B.name)B.id=Date.now();B.name=n;
-    await tx('boards','readwrite',s=>s.put(JSON.parse(JSON.stringify(B))));modal(false);startUse(JSON.parse(JSON.stringify(B)),false)}};
+  $('#ok').onclick=async()=>{const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}
+    const o=JSON.parse(JSON.stringify(b));o.name=n;o.folder=$('#nf').value.trim();delete o.rc;delete o.t;o.slots.forEach(c=>{if(c)delete c.done});
+    if(!o.id)o.id=Date.now();
+    await tx('boards','readwrite',s=>s.put(o));modal(false);done&&done(o)}}
+$('#eUse').onclick=async()=>{const b=JSON.parse(JSON.stringify(B));
+  if(b.id&&!b.rc){await tx('boards','readwrite',s=>s.put(b));startUse(b,false)}else startUse(b,true)};
 
 /* ---------- use mode ---------- */
 let A=null,inUse=false,wl=null,voice=null;
@@ -546,8 +688,14 @@ async function savePhotos(b){let ch=false;
   for(const c of b.slots){if(c&&c.pend&&c.img){const k=norm(c.label);c.pend=false;ch=true;
     if(k){const blob=await(await fetch(c.img)).blob();await tx('lib','readwrite',s=>s.add({name:k+'.png',key:k,blob,t:Date.now()}))}}}
   if(ch)await loadLib();return ch}
-async function startUse(b,temp){
-  if(await savePhotos(b)&&b.id&&!temp)await tx('boards','readwrite',s=>s.put(JSON.parse(JSON.stringify(b))));
+async function pruneRecents(){const all=(await tx('boards','readonly',s=>s.getAll()))||[];
+  const rc=all.filter(x=>x.rc).sort((a,b)=>(b.t||0)-(a.t||0));for(const x of rc.slice(10))await tx('boards','readwrite',s=>s.delete(x.id))}
+async function startUse(b,temp,resume){
+  if(!resume)b.slots.forEach(c=>{if(c)delete c.done});
+  const phCh=await savePhotos(b);
+  if(!resume){
+    if(temp){if(!b.id)b.id=Date.now();b.rc=true;b.t=Date.now();await tx('boards','readwrite',s=>s.put(JSON.parse(JSON.stringify(b))));await pruneRecents()}
+    else if(phCh&&b.id)await tx('boards','readwrite',s=>s.put(JSON.parse(JSON.stringify(b))))}
   A={b,temp};await saveDefaults(b);await saveColors(b);await tx('meta','readwrite',s=>s.put({b,temp},'active'));
   inUse=true;render($('#ub'),b);show('use');modal(false);
   history.pushState({u:1},'');lockWake();
@@ -560,8 +708,10 @@ window.addEventListener('beforeunload',e=>{if(inUse){e.preventDefault();e.return
 document.addEventListener('visibilitychange',()=>{if(inUse&&!document.hidden)lockWake()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
-$('#ub').onclick=e=>{const c=e.target.closest('.cell');if(!c)return;const s=A.b.slots[+c.dataset.i];if(!s)return;
-  c.classList.add('tap');setTimeout(()=>c.classList.remove('tap'),500);speak(s.label)};
+$('#ub').onclick=e=>{const cb=e.target.closest('.cb');
+  if(cb){const s=A.b.slots[+cb.dataset.i];if(s){s.done=!s.done;render($('#ub'),A.b);tx('meta','readwrite',st=>st.put({b:A.b,temp:A.temp},'active'))}return}
+  const c=e.target.closest('.cell');if(!c)return;const s=A.b.slots[+c.dataset.i];if(!s)return;
+  c.classList.add('tap');setTimeout(()=>c.classList.remove('tap'),500);speak(s.done&&A.b.check?'סיימנו '+s.label:s.label)};
 
 const fsDef=()=>{try{return localStorage.getItem(NS+'fsDefault')==='1'}catch(e){return false}};
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -587,17 +737,30 @@ function gate(){
   $('#gok').onclick=check;$('#ga').onkeydown=e=>{if(e.key==='Enter')check()};
 }
 function menu(){
-  $('#mc').innerHTML=`<h2>אפשרויות</h2><div class="row"><button class="btn main" id="m2">עריכת הלוח</button><button class="btn warn" id="m3">${A.temp?'סיום ומחיקת הלוח':'סיום'}</button></div><div class="row" style="margin-top:22px"><button class="btn" id="m1" style="font-size:13px;padding:5px 10px;font-weight:400">חזרה לשימוש בלוח</button></div>`;
+  if(A.temp){exitQuestion();return}
+  $('#mc').innerHTML=`<h2>אפשרויות</h2><div class="row"><button class="btn main" id="m2">עריכת הלוח</button><button class="btn warn" id="m3">סיום</button></div><div class="row" style="margin-top:22px"><button class="btn" id="m1" style="font-size:13px;padding:5px 10px;font-weight:400">חזרה לשימוש בלוח</button></div>`;
   $('#m1').onclick=()=>modal(false);
   $('#m2').onclick=()=>{leaveUse();B=JSON.parse(JSON.stringify(A.b));modal(false);openEditor()};
-  $('#m3').onclick=()=>{modal(false);endUse()};
+  $('#m3').onclick=()=>{if(A.temp)exitQuestion();else{modal(false);endUse()}};
+}
+function exitQuestion(){
+  $('#mc').innerHTML=`<h2>תרצה להשתמש בלוח שוב בהמשך?</h2>
+  <div class="row"><button class="btn main" id="xs" style="flex:1;font-size:18px;padding:14px">שמור</button></div>
+  <div class="row"><button class="btn" id="xd" style="flex:1">סיימתי ואפשר למחוק את הלוח</button></div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="xe" style="font-size:14px;padding:6px 12px;font-weight:400">חזרה לעריכת הלוח</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="xu" style="font-size:13px;padding:5px 10px;font-weight:400">חזרה לשימוש בלוח</button></div>`;
+  modal(true);
+  $('#xs').onclick=()=>saveBoardDlg(A.b,()=>endUse());
+  $('#xd').onclick=()=>{modal(false);endUse()};
+  $('#xu').onclick=()=>modal(false);
+  $('#xe').onclick=()=>{leaveUse();B=JSON.parse(JSON.stringify(A.b));modal(false);openEditor()};
 }
 
 /* ---------- init ---------- */
 (async()=>{
   await loadLib();
   const act=await tx('meta','readonly',s=>s.get('active'));
-  if(act&&act.b)startUse(act.b,act.temp);else home();
+  if(act&&act.b)startUse(act.b,act.temp,true);else home();
 })();
 </script>
 </body>
